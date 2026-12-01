@@ -14,9 +14,11 @@ This is my personal site: a one-page CV and about-me. Claude edits it for me fro
 | File | What it is |
 |---|---|
 | `index.html` | The home page: about, experience, education, hobbies |
-| `styles.css` | The look. Colours and fonts are at the top under `:root`, with dark mode just below. Dark mode follows the visitor's device setting |
+| `styles.css` | The shared look for every page. Colours and fonts are at the top under `:root`, with dark mode just below. Dark mode follows the visitor's device setting |
 | `script.js` | Mobile menu, and highlighting the current section in the nav |
 | `404.html` | The "page not found" page |
+| `morzine2027/` | The unlisted ski-trip page (`yeungjustin.com/morzine2027/`): `index.html`, its own `page.css` and `page.js`, and its photos in `img/`. Not in the menu or search results |
+| `.htmlvalidate.json` | Settings for the HTML check Claude runs before each push |
 | `favicon.svg` | The browser-tab icon |
 | `CNAME` | The custom domain. Leave it alone |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
