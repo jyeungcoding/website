@@ -105,7 +105,8 @@ h2::after {
 .content { padding: 72px 0 40px; min-width: 0; }
 
 /* Simple single-column pages (sub-pages, 404) */
-.page { max-width: 760px; margin: 0 auto; padding: 72px var(--gutter) 40px; }
+.page { max-width: var(--max); margin: 0 auto; padding: 72px var(--gutter) 40px; } /* same width as the home page */
+.page > p { max-width: 70ch; } /* keep running text to a readable line length */
 .page h1 { font-size: clamp(40px, 6vw, 60px); }
 
 section + section { margin-top: 72px; }

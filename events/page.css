@@ -4,7 +4,7 @@
 .event-filters { margin-top: 32px; display: grid; gap: 12px; }
 .event-filters[hidden] { display: none; }
 .event-search {
-  width: 100%; font: inherit; font-size: 15px; color: var(--ink);
+  width: 100%; max-width: 560px; font: inherit; font-size: 15px; color: var(--ink);
   background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 14px;
   transition: border-color .15s;
 }
@@ -20,13 +20,16 @@
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 
 /* --- Cards: shared .card with a thumbnail on top --- */
-.event-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.event-cards { gap: 16px; } /* three across, from the shared .cards */
 .event-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .event-card[hidden] { display: none; }
 .event-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--rule); }
 .event-body { padding: 16px 20px 20px; }
 .event-empty { margin-top: 24px; color: var(--muted); }
 
+@media (max-width: 900px) {
+  .event-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 560px) {
   .event-cards { grid-template-columns: minmax(0, 1fr); }
 }

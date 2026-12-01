@@ -19,7 +19,7 @@ Justin's preferences, gathered over time. When he states a new preference or cor
 - **Descriptions:** short bullet lists (`<ul class="points">`), never paragraphs. Prose only for intros. Deal and project cards show titles only. The Macro Hive and Fountainhead entries have no bullets.
 - **Visual:** "Editorial": ivory and navy, brass accent, generous whitespace, and hairline rules. Formal serif headings (Source Serif 4) with Inter for body text; no other fonts on the main pages. Understated: no gradients, drop shadows, or animation beyond subtle hover and colour transitions.
 - **Naming:** the home page is "About me", not a CV. Call it that in labels, previews and docs.
-- **Layout:** on the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
+- **Layout:** every page uses the same total width (`--max`, matching the site bar and footer); intro text on single-column pages is capped at a readable line length. On the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
 - **Navigation (two layers):** the **site bar** at the top lists pages only (About me, Events, and LinkedIn). It is identical on every page and underlines the current page. **Section links** within a page (`.section-nav`) are separate. On the CV page they sit in the left column under the role, in the line-and-label style, highlighting the section in view. On screens 900px wide and below they become a strip pinned under the header that scrolls sideways. The site bar collapses into the ☰ menu only below 560px.
 - **Components:** small uppercase tracked labels (`.card-k`, `.deal-meta`) above serif titles; a brass hairline under section headings; cards with thin borders that turn brass on hover.
 - **Footer:** minimal and the same on every page: the copyright line, with any photo credits in small print beneath it. LinkedIn only on About me.
@@ -162,5 +162,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Built `/events/`: event cards with thumbnails, search, type chips, and All / Upcoming / Past (default All). Morzine 2027 is the first card, as a Holiday. Added `tools/check_events.py` to keep cards and event pages in sync.
 - 2026-12-01: `/events/`: filters are now saved in the address so filtered views can be shared, and cards sort newest first.
 - 2026-12-01: One standard footer on About me, Events, and 404 (copyright, then any photo credits beneath; LinkedIn on About me only). Event cards no longer have descriptions.
+- 2026-12-01: One page width across the site: Events and 404 now use the same width as About me; event cards show three across on desktop, two on tablets, and one on phones.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
