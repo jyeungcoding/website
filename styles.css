@@ -10,10 +10,14 @@
   --muted: #6e7584;      /* labels, dates */
   --rule: #e2ddd1;       /* hairlines */
   --accent: #8c6a2c;     /* brass */
+  --accent-soft: #f1e9d8; /* pale brass fill */
+  --navy: #0f1e3d;       /* deep navy panels */
+  --gold: #d4b26a;       /* bright brass on navy */
   --header-bg: rgba(247, 245, 240, 0.82);
 
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "DM Mono", ui-monospace, monospace; /* labels and numbers on the trip page */
 
   --max: 1240px;
   --gutter: clamp(16px, 4vw, 56px);
@@ -26,10 +30,11 @@
     --bg: #0c1424;
     --surface: #111c31;
     --ink: #eef1f6;
-    --text: #b8c1cf;
-    --muted: #8892a5;
+    --text: #c6cede;
+    --muted: #a3adc0;
     --rule: #222f48;
     --accent: #d4b26a;
+    --accent-soft: #1c2a44;
     --header-bg: rgba(12, 20, 36, 0.82);
     color-scheme: dark;
   }

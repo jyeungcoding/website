@@ -34,7 +34,7 @@ Justin's preferences, gathered over time. When he states a new preference or cor
 
 ## Refactor backlog
 Known places that don't follow the principles above. Ask Justin before tackling any of them.
-- `/morzine2027/` (agreed with Justin; to be done in a session working on that page): it keeps its own design, but it re-declares the shared colour and font tokens and base styles in an inline `<style>` block. Refactor it to load `styles.css` for tokens and base styles, move what's unique to the page into `morzine2027/page.css` (and its script into its own file), and add any missing token (e.g. the DM Mono font, `--accent-soft`, `--gold`) to `styles.css`. It must look the same afterwards in light and dark mode; check with screenshots before and after. Remove this item once done.
+- None at the moment.
 
 ## Stack and constraints
 - Plain static HTML, CSS and a small `script.js`. **No framework, no build step, and no npm dependencies in the repo.**
@@ -54,7 +54,7 @@ Known places that don't follow the principles above. Ask Justin before tackling 
   4. Add the page to the nav on every page, and to `sitemap.xml`.
   5. If it matches a hobby, the Hobbies card can link to it.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
-- **Unlisted page `/morzine2027/`:** a ski-trip page for a group of friends. It is deliberately left out of the nav and `sitemap.xml` and carries `noindex`. It has its own design (Source Serif 4, Inter, and DM Mono), so the shared-nav and two-font rules don't apply to it, but it should share tokens and base styles with `styles.css` (see Refactor backlog). Keep the photo credits in its footer for any photo that stays. RSVPs go to a Google Apps Script web app whose URL is the `API` constant in the page script. **The script's code is not kept in this repo**; it lives in Justin's Apps Script project, so ask him to paste it if it needs changing, and after a change he redeploys it as a new version of the same deployment so the URL stays the same. Personal invite links use `?g=CODE`, and the codes are never stored in the repo.
+- **Unlisted page `/morzine2027/`:** a ski-trip page for a group of friends. It is deliberately left out of the nav and `sitemap.xml` and carries `noindex`. It has its own design (Source Serif 4, Inter, and DM Mono), so the shared-nav and two-font rules don't apply to it. It loads `styles.css` for the shared tokens (including `--mono`, `--accent-soft`, `--navy`, and `--gold`) and base styles; its own styles are in `morzine2027/page.css` (colours used only on that page are named once at the top as page tokens) and its script is in `morzine2027/page.js`, each with a `?v=` tag. Its `.card` reuses the shared one with rounder corners and no padding, and `page.css` neutralises the shared `h2` underline and section spacing because the page has its own heading style. Keep the photo credits in its footer for any photo that stays. RSVPs go to a Google Apps Script web app whose URL is the `API` constant in the page script. **The script's code is not kept in this repo**; it lives in Justin's Apps Script project, so ask him to paste it if it needs changing, and after a change he redeploys it as a new version of the same deployment so the URL stays the same. Personal invite links use `?g=CODE`, and the codes are never stored in the repo.
 - **Never delete or edit `CNAME`.** Keep `.nojekyll`.
 
 ## Workflow for each change
@@ -93,5 +93,6 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - 2026-11-30: `/morzine2027/`: the RSVP section shows a ski-level bar (Beginner, Intermediate, and Advanced; counts only, in shades of the page's gold). A ski level is required for a yes, including for a plus one. Only guests who have said yes see the bar.
 - 2026-12-01: `/morzine2027/`: a Resources section at the bottom (also in the top bar) with links to the Morzine and Avoriaz piste maps.
 - 2026-12-01: Housekeeping: added Working principles (reuse, one source of truth, ask before refactoring), a living Style guide, and a Refactor backlog to this file. Sub-pages may have their own design but must share tokens and base styles; the Morzine refactor is on the backlog.
+- 2026-12-01: Refactored `/morzine2027/` to load `styles.css` and moved its styles and script to `page.css` and `page.js`, with no visible change (checked with before and after screenshots in every state, size, and theme). Dark-mode `--text` and `--muted` are now lighter site-wide, the only visible change, as agreed with Justin.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
