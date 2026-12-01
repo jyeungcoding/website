@@ -7,7 +7,7 @@ Read this first in every session. Before finishing, update the **Session log** a
 ## What this is
 Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
-- **Pages:** `/` (`index.html`, the CV), `404.html`, and the unlisted trip page `/morzine2027/`.
+- **Pages:** `/` (`index.html`, the CV), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
 ## Style guide (living)
@@ -54,13 +54,14 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 4. Add the page to the nav on every page, and to `sitemap.xml`.
 5. If it matches a hobby, the Hobbies card can link to it.
 
-### Unlisted page `/morzine2027/`
+### Unlisted page `/events/morzine2027/`
 - A ski-trip page for a group of friends. It is deliberately left out of the nav and `sitemap.xml`, and carries `noindex`.
 - It has its own design, so the shared-nav and two-font rules don't apply. It uses Source Serif 4, Inter, and DM Mono.
 - It loads `styles.css` for the shared tokens (including `--mono`, `--accent-soft`, `--navy`, and `--gold`) and base styles.
-- Its own styles are in `morzine2027/page.css` and its script in `morzine2027/page.js`, each with its own `?v=` tag. Colours used only on that page are named once as page tokens at the top of `page.css`.
+- Its own styles are in `events/morzine2027/page.css` and its script in `events/morzine2027/page.js`, each with its own `?v=` tag. Colours used only on that page are named once as page tokens at the top of `page.css`.
 - Its `.card` reuses the shared one with rounder corners and no padding. `page.css` cancels the shared `h2` underline and section spacing, because the page has its own heading style.
 - Keep the photo credits in its footer for any photo that stays.
+- **Old address:** the page used to be at `/morzine2027/`, and personal links were sent out with that address. `morzine2027/index.html` is now a redirect page that must stay: `morzine2027/redirect.js` sends visitors to `/events/morzine2027/`, keeping `?g=CODE` and any `#section`, and a `<noscript>` refresh covers browsers with scripts off. It keeps the link-preview tags so links already shared still preview correctly. Don't delete it.
 - **RSVPs:**
   - They go to a Google Apps Script web app, whose URL is the `API` constant in `page.js`.
   - **The script's code is not kept in this repo.** It lives in Justin's Apps Script project, so ask him to paste it if it needs changing.
@@ -70,7 +71,7 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 ## Workflow for each change
 1. Work on `main`. Justin has authorised pushing directly to `main` (no PRs).
 2. Validate every page with `npx --yes html-validate@8.24.0 "*.html" "*/index.html"`. It must pass.
-3. Serve the site locally and check every affected page (including `404.html` and `/morzine2027/` when shared files change) in Playwright:
+3. Serve the site locally and check every affected page (including `404.html` and `/events/morzine2027/` when shared files change) in Playwright:
    - Sizes: desktop (1440px), tablet (iPad Mini), and phones (iPhone 13 and a 320px width).
    - Both light and dark mode.
    - No horizontal scroll and no console errors, and the mobile menu works.
@@ -88,7 +89,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 
 **Before and during work**
 - **Start from the latest `main`:** `git fetch origin main` and fast-forward before making any change, then re-read this file, since another session may have changed the rules.
-- **Stay in your lane.** Change only the files your task needs. A page's own folder (e.g. `morzine2027/`) belongs to the session working on that page.
+- **Stay in your lane.** Change only the files your task needs. A page's own folder (e.g. `events/morzine2027/`) belongs to the session working on that page.
 - **Shared files are hotspots:** `styles.css`, `script.js`, the nav and footer in every page, `sitemap.xml`, and this file. Keep edits to them small and additive (add a token or a component; don't reorder, reformat, or rename existing ones unless that is the task). Tell Justin when your task needs a shared change that affects other pages.
 - **Commit and push in small steps,** soon after each change passes its checks, so others pick it up quickly. Don't leave work unpushed at the end of a session.
 
@@ -130,5 +131,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Added the Working principles, Style guide, and Refactor backlog. Refactored `/morzine2027/` to load `styles.css`, with its own `page.css` and `page.js`. Dark-mode `--text` and `--muted` are lighter site-wide, as agreed with Justin.
 - 2026-12-01: Added a protocol for several sessions working at once (Working alongside other sessions): small pushes, rebase onto `origin/main`, and rules for resolving conflicts.
 - 2026-12-01: Tidy-up with no visible change (all pages pixel-identical before and after): `styles.css` reordered into the prescribed sections, `!important` removed from `.deal-meta`, and this file de-duplicated, with its validation and version-tag steps now covering sub-pages. The README now lists the Morzine page.
+- 2026-12-01: Moved the trip page to `/events/morzine2027/` (ready for a future `/events/` page). `/morzine2027/` is now a redirect that keeps each guest's personal code, so links already sent still work.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

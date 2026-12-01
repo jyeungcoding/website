@@ -7,7 +7,7 @@
 
   var code = new URLSearchParams(location.search).get('g') || '';
   // Keep guests on their personal invite when they click the title in the top bar.
-  if (code) document.querySelector('.bar .home').href = '/morzine2027/?g=' + encodeURIComponent(code);
+  if (code) document.querySelector('.bar .home').href = '/events/morzine2027/?g=' + encodeURIComponent(code);
   var state = null;
 
   function $(id) { return document.getElementById(id); }
