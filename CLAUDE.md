@@ -1,6 +1,6 @@
 # CLAUDE.md: context for Claude sessions
 
-Read this first in every session, and update the **Session log** and **Open TODOs** before finishing.
+Read this first in every session. Before finishing, update the **Session log**, **Open TODOs**, and, if Justin expressed a new preference, the **Style guide** and **Refactor backlog**. This file is the single source of context: a fresh session should be able to build a new page in the house style from this file and the shared files alone.
 
 > **This repository is public.** Everything in it, including this file and every commit message, is visible to anyone. Only write things here that could appear on the website itself. Personal context, career plans, CV details that aren't on the site, and anything else private must stay in the chat, never in the repo.
 
@@ -13,6 +13,27 @@ Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, s
 - Write in British English, with UK dates (e.g. "Apr 2025") and £.
 - **Use the Oxford comma** in lists of three or more ("X, Y, and Z").
 - **Use an en dash (–) for date ranges and separators, never an em dash (—).**
+
+## Working principles: reuse and structure
+The site will grow into several connected pages, so keep one shared system rather than page-by-page copies.
+- **One source of truth for each thing.** Colours, fonts, spacing, and sizes live once as tokens in `styles.css` `:root`. Components (nav, footer, section headings, cards, `.points` lists, buttons) are defined once in `styles.css` and reused by class name on every page. Behaviour lives once in `script.js`.
+- **Reuse before you add.** Before writing new CSS, check whether an existing class or token already does the job, or can with a small modifier class. Only add a new component when nothing fits, and then write it generically (e.g. `.card`, not `.skiing-card`) so other pages can use it.
+- **No page-specific copies.** No inline `style=""`, no `<style>` or `<script>` blocks in pages, no duplicated token values, and no hard-coded colours outside `:root`. Avoid `!important`.
+- **Keep `styles.css` organised** in this order, each under a `/* ===== Name ===== */` heading: tokens and dark mode, base, layout, shared components, page-specific sections, responsive. If it grows large, it may be split into a few files (e.g. `base.css`, `components.css`), all still plain CSS linked from every page with the same `?v=` tag.
+- **Shared HTML stays identical.** The `<head>` boilerplate, nav, and footer are copied verbatim between pages (there is no build step to include them). When one changes, change it on every page in the same commit.
+- **Remove what's unused.** When a page or section is removed, remove its CSS and JS too.
+- **Conflicts with these principles: ask, don't silently fix.** When a session touches a page or file that doesn't follow this file's current best practice (including newer entries in the Style guide), tell Justin what's inconsistent and ask whether to refactor it now, later, or leave it. Keep the requested change separate from any refactor. Record anything left for later in the **Refactor backlog**.
+
+## Style guide (living)
+Justin's preferences, gathered over time. When he states a new preference or corrects something, add or update a line here (only things fit for a public file) and apply it from then on. Newer entries win over older ones.
+- **Writing:** concise, first person, British English, UK dates ("Apr 2025"), £, Oxford comma, en dash (–) never em dash (—). Investor framing for work content. Short bullets over paragraphs; prose only for intros.
+- **Visual:** Editorial: ivory and navy, brass accent, generous whitespace, hairline rules, formal serif headings (Source Serif 4) with Inter body. The current design is understated: no gradients, drop shadows, or animation beyond subtle hover and colour transitions.
+- **Components:** small uppercase tracked labels (`.card-k`, `.deal-meta`) above serif titles; brass hairline under section headings; cards with thin borders that turn brass on hover.
+- **Editing:** respect Justin's own wording; fix only grammar and consistency, and tell him what changed.
+
+## Refactor backlog
+Known places that don't follow the principles above. Ask Justin before tackling any of them.
+- `/morzine2027/` has its own inline CSS and JS, and re-declares the same colour tokens as `styles.css`. It is a deliberate one-off design, but it could load `styles.css` for tokens and base styles, keeping only its unique components inline or in its own file.
 
 ## Stack and constraints
 - Plain static HTML, CSS and a small `script.js`. **No framework, no build step, and no npm dependencies in the repo.**
@@ -28,7 +49,7 @@ Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, s
 - **Adding a sub-page:**
   1. Create `name/index.html`, which gives the URL `/name/`.
   2. Copy the `<head>`, the nav and the footer from `404.html`.
-  3. Wrap the page content in `<main id="main" class="page">`.
+  3. Wrap the page content in `<main id="main" class="page">`, and build it from existing classes in `styles.css` (see Working principles). Add any genuinely new component to `styles.css`, not the page.
   4. Add the page to the nav on every page, and to `sitemap.xml`.
   5. If it matches a hobby, the Hobbies card can link to it.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
@@ -70,5 +91,6 @@ Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, s
 - 2026-12-01: Removed the bullets under the IBM, hackathon, and HKPASS cards and under the Macro Hive and Fountainhead entries. History squashed again.
 - 2026-11-30: `/morzine2027/`: the RSVP section shows a ski-level bar (Beginner, Intermediate, and Advanced; counts only, in shades of the page's gold). A ski level is required for a yes, including for a plus one. Only guests who have said yes see the bar.
 - 2026-12-01: `/morzine2027/`: a Resources section at the bottom (also in the top bar) with links to the Morzine and Avoriaz piste maps.
+- 2026-12-01: Housekeeping: added Working principles (reuse, one source of truth, ask before refactoring), a living Style guide, and a Refactor backlog to this file.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
