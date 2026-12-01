@@ -201,6 +201,7 @@ a.card:hover { border-color: var(--accent); }
   font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule);
 }
 .site-footer a { color: var(--muted); }
+.footer-credits { margin-top: 6px; font-size: 12px; }
 
 /* ===== Page-specific: home page ===== */
 

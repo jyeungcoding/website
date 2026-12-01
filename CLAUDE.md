@@ -22,6 +22,7 @@ Justin's preferences, gathered over time. When he states a new preference or cor
 - **Layout:** on the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
 - **Navigation (two layers):** the **site bar** at the top lists pages only (About me, Events, and LinkedIn). It is identical on every page and underlines the current page. **Section links** within a page (`.section-nav`) are separate. On the CV page they sit in the left column under the role, in the line-and-label style, highlighting the section in view. On screens 900px wide and below they become a strip pinned under the header that scrolls sideways. The site bar collapses into the ☰ menu only below 560px.
 - **Components:** small uppercase tracked labels (`.card-k`, `.deal-meta`) above serif titles; a brass hairline under section headings; cards with thin borders that turn brass on hover.
+- **Footer:** minimal and the same on every page: the copyright line, with any photo credits in small print beneath it. LinkedIn only on About me.
 - **Theme:** dark mode follows the visitor's device setting. No theme toggle.
 - **Editing:** respect Justin's own wording; fix only grammar and consistency, and tell him what changed.
 
@@ -49,6 +50,7 @@ Known places that don't follow the principles above. Ask Justin before tackling 
   - To add a role, copy an `<article class="entry">` block (newest first).
   - Deals and projects use `<div class="deal">` with a `.deal-meta` title; add a `.points` list underneath only if Justin wants a description.
 - **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page that uses it (`index.html`, `404.html`, and `events/index.html`; the trip page has its own top bar). Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
+- **Footer:** between `<!-- FOOTER START -->` and `<!-- FOOTER END -->`, the same on every page with the site bar: `© year Justin Yeung`, then, only if the page shows photos that need credit, a small `.footer-credits` line under it. The LinkedIn link appears in the footer on About me only. The trip page keeps its own footer.
 - **Section links:** on the About me page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages can reuse `.section-nav` for their own sections.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
 - **Never delete or edit `CNAME`.** Keep `.nojekyll`.
@@ -68,9 +70,9 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - WhatsApp caches a link's preview, so changes may not show on links that have already been shared.
 
 ### Events page `/events/`
-- A grid of event cards (`events/index.html`), each with a thumbnail, a type and date label, a title, and a one-line description. Its own styles are in `events/page.css` and its script in `events/page.js`, each with its own `?v=` tag.
+- A grid of event cards (`events/index.html`), each with a thumbnail, a type and date label, and a title (no description). Its own styles are in `events/page.css` and its script in `events/page.js`, each with its own `?v=` tag.
 - **Filters:** a search box, type chips, and All / Upcoming / Past. The default view is All. `page.js` builds the type chips from the cards' `data-type`, works out past or upcoming from the dates, and sorts newest first (by `data-start`). The filters are saved in the address (e.g. `/events/?type=holiday&when=past&q=ski`), so a filtered view can be shared; the defaults are left out of it. Without JavaScript the filters stay hidden and every card shows.
-- **Each card stores its own tags:** `href="/events/NAME/"` (the plain page, never a personal `?g=` link), `data-type` (e.g. `Holiday`), `data-start` and `data-end` (`YYYY-MM-DD`). Its `.card-h` title must equal the event page's `<title>`. The thumbnail is an 800×500 JPEG at `events/img/NAME.jpg`, credited in the page's `.event-credits` line if it isn't Justin's own photo.
+- **Each card stores its own tags:** `href="/events/NAME/"` (the plain page, never a personal `?g=` link), `data-type` (e.g. `Holiday`), `data-start` and `data-end` (`YYYY-MM-DD`). Its `.card-h` title must equal the event page's `<title>`. The thumbnail is an 800×500 JPEG at `events/img/NAME.jpg`, credited in the footer's `.footer-credits` line if it isn't Justin's own photo.
 - **Cards and pages must stay in sync:** every `events/NAME/index.html` needs exactly one card, and every card must point to a real page. `python3 tools/check_events.py` checks this, plus types, dates, thumbnails, and titles. Run it whenever an event page or card is added, renamed, or removed (workflow step 2).
 - To add an event: build its page at `events/NAME/`, add a thumbnail, copy a card in `events/index.html`, then run the check.
 
@@ -159,5 +161,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: The home page is now called "About me" rather than a CV: banner reads "About me", docs updated.
 - 2026-12-01: Built `/events/`: event cards with thumbnails, search, type chips, and All / Upcoming / Past (default All). Morzine 2027 is the first card, as a Holiday. Added `tools/check_events.py` to keep cards and event pages in sync.
 - 2026-12-01: `/events/`: filters are now saved in the address so filtered views can be shared, and cards sort newest first.
+- 2026-12-01: One standard footer on About me, Events, and 404 (copyright, then any photo credits beneath; LinkedIn on About me only). Event cards no longer have descriptions.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
