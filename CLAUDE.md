@@ -21,6 +21,7 @@ Justin's preferences, gathered over time. When he states a new preference or cor
 - **Naming:** the home page is "About me", not a CV. Call it that in labels, previews and docs.
 - **Layout:** every page uses the same total width (`--max`, matching the site bar and footer); intro text on single-column pages is capped at a readable line length. On the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
 - **Navigation (two layers):** the **site bar** at the top lists pages only (About me, Events, and LinkedIn). It is identical on every page and underlines the current page. **Section links** within a page (`.section-nav`) are separate. On the CV page they sit in the left column under the role, in the line-and-label style, highlighting the section in view. On screens 900px wide and below they become a strip pinned under the header that scrolls sideways. The site bar collapses into the ☰ menu only below 560px.
+- **One navigation system across the whole site (Justin, 2026-12-01).** Every page, including sub-pages with their own design (e.g. the trip page), uses the shared site bar unchanged at the top, and `.section-nav` for links to its own sections: the vertical list in a side column, or the `.section-nav.strip` variant pinned under the site bar on pages without one. No page-specific top bars or menus. When the navigation changes, change it on every page in the same commit.
 - **Components:** small uppercase tracked labels (`.card-k`, `.deal-meta`) above serif titles; a brass hairline under section headings; cards with thin borders that turn brass on hover.
 - **Footer:** minimal and the same on every page: the copyright line, with any photo credits in small print beneath it. LinkedIn only on About me.
 - **Theme:** dark mode follows the visitor's device setting. No theme toggle.
@@ -40,18 +41,20 @@ The site will grow into several connected pages, so keep one shared system rathe
 ## Refactor backlog
 Known places that don't follow the principles above. Ask Justin before tackling any of them.
 - On short laptop windows (under about 740px tall), the bottom of the sticky left column (Languages) is hidden until the end of the page. The section links stay visible. A fix could tighten spacing further or make the facts collapsible; ask Justin first.
+- The trip page (`events/morzine2027/`) now has the site bar, but still has its own footer (left-aligned text with the photo credits) rather than the standard `<!-- FOOTER START -->` footer. Switching it would be a visible change, so ask Justin first.
+- `.section-nav.strip` repeats a few declarations from the phone version of `.section-nav` (inside the 900px media query). They could share one rule, but that means restructuring the About me page's section links; prove no visible change if doing it.
 - `.unit` (the location line under each role, e.g. "London") declares `font-size: 13px`, but `.entry p` overrides it, so it shows at 15px. Either delete the unused 13px or make it apply. Making it apply would be a visible change, so ask Justin first.
 
 ## Stack and files
 - Plain static HTML and CSS, plus a little JavaScript. **No framework, no build step, and no npm dependencies in the repo.**
 - `styles.css`: tokens, dark mode (a single `prefers-color-scheme: dark` block), and all shared styles.
-- `script.js`: the ☰ menu, marking the current page in the site bar (`aria-current="page"`, matched by URL, so the nav HTML can stay identical on every page), highlighting the section in view in `.section-nav`, and the footer year. The site still works without it.
+- `script.js`: the ☰ menu, marking the current page in the site bar (`aria-current="page"`, matched by URL, so the nav HTML can stay identical on every page; a page inside a section, e.g. `/events/morzine2027/`, marks that section's link), highlighting the section in view in `.section-nav` (the last section when scrolled to the bottom), and the footer year. The site still works without it.
 - `index.html`: the About me page (About, Experience, Education, and Hobbies), marked with `<!-- ===== NAME ===== -->` comments.
   - To add a role, copy an `<article class="entry">` block (newest first).
   - Deals and projects use `<div class="deal">` with a `.deal-meta` title; add a `.points` list underneath only if Justin wants a description.
-- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page that uses it (`index.html`, `404.html`, and `events/index.html`; the trip page has its own top bar). Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
+- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page (`index.html`, `404.html`, `events/index.html`, and `events/morzine2027/index.html`). Redirect pages (e.g. `morzine2027/index.html`) don't need it. Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
 - **Footer:** between `<!-- FOOTER START -->` and `<!-- FOOTER END -->`, the same on every page with the site bar: `© year Justin Yeung`, then, only if the page shows photos that need credit, a small `.footer-credits` line under it. The LinkedIn link appears in the footer on About me only. The trip page keeps its own footer.
-- **Section links:** on the About me page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages can reuse `.section-nav` for their own sections.
+- **Section links:** on the About me page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages reuse `.section-nav` for their own sections; pages without a side column use `<nav class="section-nav strip" aria-label="On this page">` right after the site bar. `styles.css` sets the scroll offset for strip pages, so headings land just below the strip.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
 - **Never delete or edit `CNAME`.** Keep `.nojekyll`.
 
@@ -77,8 +80,9 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - To add an event: build its page at `events/NAME/`, add a thumbnail, copy a card in `events/index.html`, then run the check.
 
 ### Unlisted page `/events/morzine2027/`
-- A ski-trip page for a group of friends. It is deliberately left out of the nav and carries `noindex`.
-- It has its own design, so the shared-nav and two-font rules don't apply. It uses Source Serif 4, Inter, and DM Mono.
+- A ski-trip page for a group of friends, listed on the Events page and carrying `noindex`.
+- It has its own design, so the two-font rule doesn't apply (it uses Source Serif 4, Inter, and DM Mono). It uses the shared site bar and a `.section-nav.strip` (Trip details, Itinerary, RSVP, and Resources), and loads `script.js`.
+- Its script remembers a guest's personal code on their device (`localStorage`), so a guest who leaves through the site bar and comes back without `?g=` still sees their own invite. A code the RSVP script doesn't recognise is forgotten.
 - It loads `styles.css` for the shared tokens (including `--mono`, `--accent-soft`, `--navy`, and `--gold`) and base styles.
 - Its own styles are in `events/morzine2027/page.css` and its script in `events/morzine2027/page.js`, each with its own `?v=` tag. Colours used only on that page are named once as page tokens at the top of `page.css`.
 - Its `.card` reuses the shared one with rounder corners and no padding. `page.css` cancels the shared `h2` underline and section spacing, because the page has its own heading style.
@@ -163,5 +167,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: `/events/`: filters are now saved in the address so filtered views can be shared, and cards sort newest first.
 - 2026-12-01: One standard footer on About me, Events, and 404 (copyright, then any photo credits beneath; LinkedIn on About me only). Event cards no longer have descriptions.
 - 2026-12-01: One page width across the site: Events and 404 now use the same width as About me; event cards show three across on desktop, two on tablets, and one on phones.
+- 2026-12-01: Unified navigation: the trip page now uses the shared site bar (Events marked as current) and a `.section-nav.strip` for its sections, replacing its own top bar. `script.js` marks a section's link on pages inside it and highlights the last section at the bottom of the page. Recorded the rule that navigation is unified across all pages.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

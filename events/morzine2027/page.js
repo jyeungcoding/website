@@ -1,13 +1,18 @@
-// Morzine 2027 trip page: countdown, RSVP form, and top-bar highlighting.
+// Morzine 2027 trip page: countdown and RSVP form. The site bar and section links use /script.js.
 (function () {
   // RSVP backend: a Google Apps Script web app.
   // It only ever returns the spot count and,
   // for a valid personal code (?g=...), that one guest's own details.
   var API = 'https://script.google.com/macros/s/AKfycbyJFmjh2gzdyDKGZBIs_NhTZLyeEcalOtYhxB55GBGd6ZLj1_COAXXe3hxKgQy1YdRn/exec';
 
+  // Personal code (?g=...). It's remembered on this device, so a guest who leaves through the
+  // site bar (e.g. to Events) and comes back without it still sees their own invite.
+  var KEY = 'morzine2027-invite';
   var code = new URLSearchParams(location.search).get('g') || '';
-  // Keep guests on their personal invite when they click the title in the top bar.
-  if (code) document.querySelector('.bar .home').href = '/events/morzine2027/?g=' + encodeURIComponent(code);
+  try {
+    if (code) localStorage.setItem(KEY, code);
+    else if ((code = localStorage.getItem(KEY) || '')) history.replaceState(null, '', location.pathname + '?g=' + encodeURIComponent(code) + location.hash);
+  } catch (e) { /* storage blocked: the code from the link still works */ }
   var state = null;
 
   function $(id) { return document.getElementById(id); }
@@ -65,7 +70,7 @@
     setText('[data-cta]', full ? 'Join the waitlist →' : 'RSVP now →');
 
     if (!code) { show('no-link'); return; }
-    if (!g) { return fail('This link doesn’t look right', 'Please check you’ve used the full personal link Justin sent you, or message him.'); }
+    if (!g) { try { localStorage.removeItem(KEY); } catch (e) {} return fail('This link doesn’t look right', 'Please check you’ve used the full personal link Justin sent you, or message him.'); }
 
     $('hello').textContent = 'Hi ' + g.name + ', you’re invited to the Alps.';
     setText('[data-guest-name]', g.name);
@@ -191,18 +196,4 @@
 
   load();
 
-  // ---- Top bar: solid after scrolling, and highlight the section on screen ----
-  var bar = $('bar');
-  var links = all('.bar nav a');
-  function onScroll() {
-    bar.classList.toggle('solid', scrollY > 40);
-    var current = null;
-    ['details', 'itinerary', 'rsvp', 'resources'].forEach(function (id) {
-      if ($(id).getBoundingClientRect().top <= innerHeight * 0.35) current = id;
-    });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = 'resources';
-    links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
-  }
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
 })();
