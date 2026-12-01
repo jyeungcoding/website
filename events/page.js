@@ -21,13 +21,36 @@
 
   function isPast(c) { return (c.dataset.end || c.dataset.start) < today; }
 
-  // Upcoming soonest first, then past most recent first.
+  // Newest first, by start date.
   var grid = cards[0].parentNode;
-  cards.sort(function (a, b) {
-    var pa = isPast(a), pb = isPast(b);
-    if (pa !== pb) return pa ? 1 : -1;
-    return pa ? b.dataset.start.localeCompare(a.dataset.start) : a.dataset.start.localeCompare(b.dataset.start);
-  }).forEach(function (c) { grid.appendChild(c); });
+  cards.sort(function (a, b) { return b.dataset.start.localeCompare(a.dataset.start); })
+    .forEach(function (c) { grid.appendChild(c); });
+
+  // Filters live in the address (e.g. ?type=holiday&when=past&q=ski), so a filtered view can be shared.
+  var params = new URLSearchParams(location.search);
+  var search = form.querySelector('.event-search');
+  state.q = search.value = params.get('q') || '';
+  ['type', 'when'].forEach(function (f) {
+    var want = (params.get(f) || 'all').toLowerCase();
+    var row = form.querySelector('[data-filter="' + f + '"]');
+    var chip = Array.prototype.filter.call(row.children, function (b) { return b.dataset.value.toLowerCase() === want; })[0];
+    if (chip) select(chip);
+  });
+
+  function select(chip) {
+    var row = chip.parentNode;
+    state[row.dataset.filter] = chip.dataset.value;
+    Array.prototype.forEach.call(row.children, function (b) { b.setAttribute('aria-pressed', String(b === chip)); });
+  }
+
+  function saveToAddress() {
+    var p = new URLSearchParams();
+    if (state.type !== 'all') p.set('type', state.type.toLowerCase());
+    if (state.when !== 'all') p.set('when', state.when);
+    if (state.q.trim()) p.set('q', state.q.trim());
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
 
   function apply() {
     var q = state.q.trim().toLowerCase(), shown = 0;
@@ -39,15 +62,14 @@
       if (ok) shown++;
     });
     empty.hidden = shown > 0;
+    saveToAddress();
   }
 
-  form.querySelector('.event-search').addEventListener('input', function (e) { state.q = e.target.value; apply(); });
+  search.addEventListener('input', function (e) { state.q = e.target.value; apply(); });
   form.addEventListener('click', function (e) {
     var chip = e.target.closest('.chip');
     if (!chip) return;
-    var row = chip.parentNode;
-    state[row.dataset.filter] = chip.dataset.value;
-    Array.prototype.forEach.call(row.children, function (b) { b.setAttribute('aria-pressed', String(b === chip)); });
+    select(chip);
     apply();
   });
 

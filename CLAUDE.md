@@ -69,7 +69,7 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 
 ### Events page `/events/`
 - A grid of event cards (`events/index.html`), each with a thumbnail, a type and date label, a title, and a one-line description. Its own styles are in `events/page.css` and its script in `events/page.js`, each with its own `?v=` tag.
-- **Filters:** a search box, type chips, and All / Upcoming / Past. The default view is All. `page.js` builds the type chips from the cards' `data-type`, works out past or upcoming from the dates, and sorts upcoming soonest first, then past most recent first. Without JavaScript the filters stay hidden and every card shows.
+- **Filters:** a search box, type chips, and All / Upcoming / Past. The default view is All. `page.js` builds the type chips from the cards' `data-type`, works out past or upcoming from the dates, and sorts newest first (by `data-start`). The filters are saved in the address (e.g. `/events/?type=holiday&when=past&q=ski`), so a filtered view can be shared; the defaults are left out of it. Without JavaScript the filters stay hidden and every card shows.
 - **Each card stores its own tags:** `href="/events/NAME/"` (the plain page, never a personal `?g=` link), `data-type` (e.g. `Holiday`), `data-start` and `data-end` (`YYYY-MM-DD`). Its `.card-h` title must equal the event page's `<title>`. The thumbnail is an 800×500 JPEG at `events/img/NAME.jpg`, credited in the page's `.event-credits` line if it isn't Justin's own photo.
 - **Cards and pages must stay in sync:** every `events/NAME/index.html` needs exactly one card, and every card must point to a real page. `python3 tools/check_events.py` checks this, plus types, dates, thumbnails, and titles. Run it whenever an event page or card is added, renamed, or removed (workflow step 2).
 - To add an event: build its page at `events/NAME/`, add a thumbnail, copy a card in `events/index.html`, then run the check.
@@ -158,5 +158,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Link previews: a site banner (`img/og.jpg`) and full preview tags on the CV and Events pages. Refactor: the trip page's old-address redirect now uses the current stylesheet tag, and the README lists the trip page's new location.
 - 2026-12-01: The home page is now called "About me" rather than a CV: banner reads "About me", docs updated.
 - 2026-12-01: Built `/events/`: event cards with thumbnails, search, type chips, and All / Upcoming / Past (default All). Morzine 2027 is the first card, as a Holiday. Added `tools/check_events.py` to keep cards and event pages in sync.
+- 2026-12-01: `/events/`: filters are now saved in the address so filtered views can be shared, and cards sort newest first.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
