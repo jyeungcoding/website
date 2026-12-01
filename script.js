@@ -1,4 +1,4 @@
-// Small enhancements: mobile menu, active nav link, footer year.
+// Small enhancements: mobile menu, current page in the site bar, section highlighting, footer year.
 // The site works without this file; it only adds polish.
 (function () {
   // ----- Mobile menu -----
@@ -15,17 +15,31 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
   }
 
-  // ----- Highlight the nav link for the section in view (home page only) -----
-  var links = nav ? Array.prototype.slice.call(nav.querySelectorAll('a[href^="/#"]')) : [];
+  // ----- Site bar: mark the link for the current page -----
+  if (nav) {
+    var here = location.pathname.replace(/index\.html$/, '');
+    nav.querySelectorAll('a[href^="/"]').forEach(function (a) {
+      if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+    });
+  }
+
+  // ----- Section links: highlight the section in view -----
+  var sectionNav = document.querySelector('.section-nav');
+  var links = sectionNav ? Array.prototype.slice.call(sectionNav.querySelectorAll('a[href^="#"]')) : [];
   var sections = links
-    .map(function (a) { return document.getElementById(a.getAttribute('href').slice(2)); })
+    .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
     .filter(Boolean);
   if (sections.length && 'IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         links.forEach(function (a) {
-          a.classList.toggle('active', a.getAttribute('href') === '/#' + entry.target.id);
+          var on = a.getAttribute('href') === '#' + entry.target.id;
+          a.classList.toggle('active', on);
+          // On phones the strip scrolls sideways: keep the active link in view.
+          if (on && sectionNav.scrollWidth > sectionNav.clientWidth) {
+            sectionNav.scrollTo({ left: a.offsetLeft - sectionNav.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
+          }
         });
       });
     }, { rootMargin: '-40% 0px -55% 0px' });

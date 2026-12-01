@@ -9,7 +9,7 @@ Read this first in every session. Before finishing, update the **Session log** a
 ## What this is
 Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
-- **Pages:** `/` (`index.html`, the CV), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
+- **Pages:** `/` (`index.html`, the CV, called "About me" in the site bar), `/events/` (a placeholder, to be built out separately), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
 ## Style guide (living)
@@ -19,6 +19,7 @@ Justin's preferences, gathered over time. When he states a new preference or cor
 - **Descriptions:** short bullet lists (`<ul class="points">`), never paragraphs. Prose only for intros. Deal and project cards show titles only. The Macro Hive and Fountainhead entries have no bullets.
 - **Visual:** "Editorial": ivory and navy, brass accent, generous whitespace, and hairline rules. Formal serif headings (Source Serif 4) with Inter for body text; no other fonts on CV pages. Understated: no gradients, drop shadows, or animation beyond subtle hover and colour transitions.
 - **Layout:** on the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
+- **Navigation (two layers):** the **site bar** at the top lists pages only (About me, Events, and LinkedIn). It is identical on every page and underlines the current page. **Section links** within a page (`.section-nav`) are separate. On the CV page they sit in the left column under the role, in the line-and-label style, highlighting the section in view. On screens 900px wide and below they become a strip pinned under the header that scrolls sideways. The site bar collapses into the ☰ menu only below 560px.
 - **Components:** small uppercase tracked labels (`.card-k`, `.deal-meta`) above serif titles; a brass hairline under section headings; cards with thin borders that turn brass on hover.
 - **Theme:** dark mode follows the visitor's device setting. No theme toggle.
 - **Editing:** respect Justin's own wording; fix only grammar and consistency, and tell him what changed.
@@ -36,16 +37,18 @@ The site will grow into several connected pages, so keep one shared system rathe
 
 ## Refactor backlog
 Known places that don't follow the principles above. Ask Justin before tackling any of them.
+- On short laptop windows (under about 740px tall), the bottom of the sticky left column (Languages) is hidden until the end of the page. The section links stay visible. A fix could tighten spacing further or make the facts collapsible; ask Justin first.
 - `.unit` (the location line under each role, e.g. "London") declares `font-size: 13px`, but `.entry p` overrides it, so it shows at 15px. Either delete the unused 13px or make it apply. Making it apply would be a visible change, so ask Justin first.
 
 ## Stack and files
 - Plain static HTML and CSS, plus a little JavaScript. **No framework, no build step, and no npm dependencies in the repo.**
 - `styles.css`: tokens, dark mode (a single `prefers-color-scheme: dark` block), and all shared styles.
-- `script.js`: the mobile menu, highlighting the current section in the nav, and the footer year. The site still works without it.
+- `script.js`: the ☰ menu, marking the current page in the site bar (`aria-current="page"`, matched by URL, so the nav HTML can stay identical on every page), highlighting the section in view in `.section-nav`, and the footer year. The site still works without it.
 - `index.html`: all CV content (About, Experience, Education, and Hobbies), marked with `<!-- ===== NAME ===== -->` comments.
   - To add a role, copy an `<article class="entry">` block (newest first).
   - Deals and projects use `<div class="deal">` with a `.deal-meta` title; add a `.points` list underneath only if Justin wants a description.
-- **Navigation:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every listed page (`index.html` and `404.html`). Its links are root-relative (`/#about`).
+- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page that uses it (`index.html`, `404.html`, and `events/index.html`; the trip page has its own top bar). Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
+- **Section links:** on the CV page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages can reuse `.section-nav` for their own sections.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
 - **Never delete or edit `CNAME`.** Keep `.nojekyll`.
 
@@ -55,6 +58,10 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 3. Wrap the content in `<main id="main" class="page">` and build it from existing classes in `styles.css`. Put new reusable components in `styles.css`, and anything unique to the page in `name/page.css` (see Working principles).
 4. Give it `<meta name="robots" content="noindex, nofollow">` (every page is unlisted; see below). Add it to the nav on every page only if Justin wants it linked. There is no sitemap.
 5. If it matches a hobby, the Hobbies card can link to it.
+
+### Events page `/events/`
+- A placeholder for now: a title and "Coming soon", built from the `404.html` template, so it has the site bar and footer. It is linked from the site bar as "Events".
+- A separate session will build it out (e.g. as an index of events such as the trip page below), following the sub-page steps above.
 
 ### Unlisted page `/events/morzine2027/`
 - A ski-trip page for a group of friends. It is deliberately left out of the nav and carries `noindex`.
@@ -72,7 +79,7 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 
 ## Workflow for each change
 1. Work on `main`. Justin has authorised pushing directly to `main` (no PRs).
-2. Validate every page with `npx --yes html-validate@8.24.0 "*.html" "*/index.html"`. It must pass.
+2. Validate every page with `npx --yes html-validate@8.24.0 "*.html" "*/index.html" "*/*/index.html"`. It must pass.
 3. Serve the site locally and check every affected page (including `404.html` and `/events/morzine2027/` when shared files change) in Playwright:
    - Sizes: desktop (1440px), tablet (iPad Mini), and phones (iPhone 13 and a 320px width).
    - Both light and dark mode.
@@ -119,7 +126,8 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - This sandbox can't reach yeungjustin.com, so ask Justin to confirm anything about the live site.
 
 ## Open TODOs
-- [ ] Possible sub-pages: hobbies and events.
+- [ ] Build out `/events/` (a separate session is planned).
+- [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot, an Open Graph preview image (`og:image`) for the home page, and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
 
@@ -135,5 +143,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Tidy-up with no visible change (all pages pixel-identical before and after): `styles.css` reordered into the prescribed sections, `!important` removed from `.deal-meta`, and this file de-duplicated, with its validation and version-tag steps now covering sub-pages. The README now lists the Morzine page.
 - 2026-12-01: Moved the trip page to `/events/morzine2027/` (ready for a future `/events/` page). `/morzine2027/` is now a redirect that keeps each guest's personal code, so links already sent still work.
 - 2026-12-01: The whole site is now unlisted: `noindex, nofollow` on every page including the CV, the sitemap removed, and `robots.txt` kept open so search engines can see the tags.
+- 2026-12-01: Two-layer navigation: the site bar now lists pages (About me, Events, and LinkedIn) and marks the current one; CV section links moved to the left column, as a pinned strip on phones. Added the `/events/` placeholder. The ☰ menu now appears only below 560px.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
