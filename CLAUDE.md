@@ -70,6 +70,29 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 6. Confirm the "pages build and deployment" run for that commit succeeded, and report the result.
 7. Update the Session log and Open TODOs in this file. Keep entries limited to what's on the site.
 
+## Working alongside other sessions
+Several Claude sessions may work on the site at once (e.g. one per page), all pushing to `main`. Follow this so they don't overwrite each other.
+
+**Before and during work**
+- **Start from the latest `main`:** `git fetch origin main` and fast-forward before making any change, then re-read this file, since another session may have changed the rules.
+- **Stay in your lane.** Change only the files your task needs. A page's own folder (e.g. `morzine2027/`) belongs to the session working on that page.
+- **Shared files are hotspots:** `styles.css`, `script.js`, the nav and footer in every page, `sitemap.xml`, and this file. Keep edits to them small and additive (add a token or a component; don't reorder, reformat, or rename existing ones unless that is the task). Tell Justin when your task needs a shared change that affects other pages.
+- **Commit and push in small steps,** soon after each change passes its checks, so others pick it up quickly. Don't leave work unpushed at the end of a session.
+
+**Pushing and conflicts**
+1. Before pushing, `git fetch origin main`. If `main` has moved, rebase your own commits onto it (`git rebase origin/main`). Never merge `origin/main` into your work, never force-push `main`, and never rewrite commits that are already on `main`.
+2. If the rebase hits a conflict, resolve it so **both** sessions' changes survive:
+   - **Different parts of a file:** keep both.
+   - **`?v=` version tags:** use a new tag later than both (e.g. today's date with the next suffix), applied to every page.
+   - **Session log and Open TODOs:** keep every entry from both sides, in date order. Tick a TODO only if one side completed it.
+   - **Rules, Style guide, or Refactor backlog:** keep both, unless they contradict. Then the newer instruction from Justin wins; if that's unclear, ask him.
+   - **The same lines changed in different ways** (same content, style, or token): don't guess. Keep the other session's version, re-apply yours on top only if it clearly still fits, and otherwise ask Justin which he wants.
+   - **A file you rely on was deleted or moved:** follow the new structure and adapt your change to it.
+3. After resolving, **re-run the checks** (validation and the Playwright screenshots for every affected page), since the combined result hasn't been tested, then push. If the push is rejected again, repeat from step 1.
+4. Tell Justin what conflicted and how it was resolved.
+
+**Squashing history** (as on the dates in the History note) rewrites `main` and breaks every other session's work in progress. Only do it when Justin asks and confirms no other session has unpushed work.
+
 ## Content rules
 - Keep it concise and in the first person.
 - LinkedIn is the only contact link. Never publish personal contact details, immigration status, internal performance information, or anything Justin hasn't explicitly provided.
@@ -92,7 +115,8 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - 2026-12-01: Removed the bullets under the IBM, hackathon, and HKPASS cards and under the Macro Hive and Fountainhead entries. History squashed again.
 - 2026-11-30: `/morzine2027/`: the RSVP section shows a ski-level bar (Beginner, Intermediate, and Advanced; counts only, in shades of the page's gold). A ski level is required for a yes, including for a plus one. Only guests who have said yes see the bar.
 - 2026-12-01: `/morzine2027/`: a Resources section at the bottom (also in the top bar) with links to the Morzine and Avoriaz piste maps.
-- 2026-12-01: Housekeeping: added Working principles (reuse, one source of truth, ask before refactoring), a living Style guide, and a Refactor backlog to this file. Sub-pages may have their own design but must share tokens and base styles; the Morzine refactor is on the backlog.
+- 2026-12-01: Housekeeping: added Working principles (reuse, one source of truth, ask before refactoring), a living Style guide, and a Refactor backlog to this file. Sub-pages may have their own design but must share tokens and base styles.
 - 2026-12-01: Refactored `/morzine2027/` to load `styles.css` and moved its styles and script to `page.css` and `page.js`, with no visible change (checked with before and after screenshots in every state, size, and theme). Dark-mode `--text` and `--muted` are now lighter site-wide, the only visible change, as agreed with Justin.
+- 2026-12-01: Added a protocol for several sessions working at once (Working alongside other sessions): small pushes, rebase onto `origin/main`, and rules for resolving conflicts.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
