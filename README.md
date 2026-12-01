@@ -22,7 +22,7 @@ This is my personal site: a one-page CV and about-me. Claude edits it for me fro
 | `favicon.svg` | The browser-tab icon |
 | `CNAME` | The custom domain. Leave it alone |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
-| `robots.txt`, `sitemap.xml` | Help search engines find the site |
+| `robots.txt` | Lets crawlers read pages so they see each page's `noindex` tag (the whole site is unlisted) |
 | `CLAUDE.md` | Context and rules for Claude sessions |
 
 ## How I make changes

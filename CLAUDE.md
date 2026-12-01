@@ -4,6 +4,8 @@ Read this first in every session. Before finishing, update the **Session log** a
 
 > **This repository is public.** Everything in it, including this file and every commit message, is visible to anyone. Only write things here that could appear on the website itself. Personal context, career plans, CV details that aren't on the site, and anything else private must stay in the chat, never in the repo.
 
+> **The whole site is unlisted (Justin's decision, 2026-12-01).** Every page, including the CV at `/`, must carry `<meta name="robots" content="noindex, nofollow">` so search engines don't list it; people reach pages only through links Justin shares. There is no `sitemap.xml`. `robots.txt` deliberately still allows crawling, because a search engine has to read a page to see its `noindex` tag (blocking it could leave pages listed). Every new page, including redirects and the future `/events/` page, follows this rule.
+
 ## What this is
 Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
@@ -51,11 +53,11 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 1. Create `name/index.html`, which gives the URL `/name/`.
 2. Copy the `<head>`, the nav, and the footer from `404.html`.
 3. Wrap the content in `<main id="main" class="page">` and build it from existing classes in `styles.css`. Put new reusable components in `styles.css`, and anything unique to the page in `name/page.css` (see Working principles).
-4. Add the page to the nav on every page, and to `sitemap.xml`.
+4. Give it `<meta name="robots" content="noindex, nofollow">` (every page is unlisted; see below). Add it to the nav on every page only if Justin wants it linked. There is no sitemap.
 5. If it matches a hobby, the Hobbies card can link to it.
 
 ### Unlisted page `/events/morzine2027/`
-- A ski-trip page for a group of friends. It is deliberately left out of the nav and `sitemap.xml`, and carries `noindex`.
+- A ski-trip page for a group of friends. It is deliberately left out of the nav and carries `noindex`.
 - It has its own design, so the shared-nav and two-font rules don't apply. It uses Source Serif 4, Inter, and DM Mono.
 - It loads `styles.css` for the shared tokens (including `--mono`, `--accent-soft`, `--navy`, and `--gold`) and base styles.
 - Its own styles are in `events/morzine2027/page.css` and its script in `events/morzine2027/page.js`, each with its own `?v=` tag. Colours used only on that page are named once as page tokens at the top of `page.css`.
@@ -90,7 +92,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 **Before and during work**
 - **Start from the latest `main`:** `git fetch origin main` and fast-forward before making any change, then re-read this file, since another session may have changed the rules.
 - **Stay in your lane.** Change only the files your task needs. A page's own folder (e.g. `events/morzine2027/`) belongs to the session working on that page.
-- **Shared files are hotspots:** `styles.css`, `script.js`, the nav and footer in every page, `sitemap.xml`, and this file. Keep edits to them small and additive (add a token or a component; don't reorder, reformat, or rename existing ones unless that is the task). Tell Justin when your task needs a shared change that affects other pages.
+- **Shared files are hotspots:** `styles.css`, `script.js`, the nav and footer in every page, and this file. Keep edits to them small and additive (add a token or a component; don't reorder, reformat, or rename existing ones unless that is the task). Tell Justin when your task needs a shared change that affects other pages.
 - **Commit and push in small steps,** soon after each change passes its checks, so others pick it up quickly. Don't leave work unpushed at the end of a session.
 
 **Pushing and conflicts**
@@ -132,5 +134,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Added a protocol for several sessions working at once (Working alongside other sessions): small pushes, rebase onto `origin/main`, and rules for resolving conflicts.
 - 2026-12-01: Tidy-up with no visible change (all pages pixel-identical before and after): `styles.css` reordered into the prescribed sections, `!important` removed from `.deal-meta`, and this file de-duplicated, with its validation and version-tag steps now covering sub-pages. The README now lists the Morzine page.
 - 2026-12-01: Moved the trip page to `/events/morzine2027/` (ready for a future `/events/` page). `/morzine2027/` is now a redirect that keeps each guest's personal code, so links already sent still work.
+- 2026-12-01: The whole site is now unlisted: `noindex, nofollow` on every page including the CV, the sitemap removed, and `robots.txt` kept open so search engines can see the tags.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
