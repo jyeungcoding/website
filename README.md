@@ -1,6 +1,6 @@
 # yeungjustin.com
 
-This is my personal site: a one-page CV and about-me. Claude edits it for me from start to finish. This page explains how it works so I can find my way around if I need to.
+This is my personal site: an About me page, plus events. Claude edits it for me from start to finish. This page explains how it works so I can find my way around if I need to.
 
 ## How it works
 

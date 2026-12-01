@@ -4,12 +4,12 @@ Read this first in every session. Before finishing, update the **Session log** a
 
 > **This repository is public.** Everything in it, including this file and every commit message, is visible to anyone. Only write things here that could appear on the website itself. Personal context, career plans, CV details that aren't on the site, and anything else private must stay in the chat, never in the repo.
 
-> **The whole site is unlisted (Justin's decision, 2026-12-01).** Every page, including the CV at `/`, must carry `<meta name="robots" content="noindex, nofollow">` so search engines don't list it; people reach pages only through links Justin shares. There is no `sitemap.xml`. `robots.txt` deliberately still allows crawling, because a search engine has to read a page to see its `noindex` tag (blocking it could leave pages listed). Every new page, including redirects and the future `/events/` page, follows this rule.
+> **The whole site is unlisted (Justin's decision, 2026-12-01).** Every page, including the About me page at `/`, must carry `<meta name="robots" content="noindex, nofollow">` so search engines don't list it; people reach pages only through links Justin shares. There is no `sitemap.xml`. `robots.txt` deliberately still allows crawling, because a search engine has to read a page to see its `noindex` tag (blocking it could leave pages listed). Every new page, including redirects and the future `/events/` page, follows this rule.
 
 ## What this is
-Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
+Justin's personal site at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
-- **Pages:** `/` (`index.html`, the CV, called "About me" in the site bar), `/events/` (a placeholder, to be built out separately), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
+- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a placeholder, to be built out separately), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
 ## Style guide (living)
@@ -17,7 +17,8 @@ Justin's preferences, gathered over time. When he states a new preference or cor
 - **Positioning:** present work experience from an investor's perspective, e.g. underwriting, the investment case, LBO inputs, value creation, downside protection, and sponsors.
 - **Writing:** concise, first person, British English, UK dates ("Apr 2025"), £, **Oxford comma** ("X, Y, and Z"), and an **en dash (–) for ranges and separators, never an em dash (—)**.
 - **Descriptions:** short bullet lists (`<ul class="points">`), never paragraphs. Prose only for intros. Deal and project cards show titles only. The Macro Hive and Fountainhead entries have no bullets.
-- **Visual:** "Editorial": ivory and navy, brass accent, generous whitespace, and hairline rules. Formal serif headings (Source Serif 4) with Inter for body text; no other fonts on CV pages. Understated: no gradients, drop shadows, or animation beyond subtle hover and colour transitions.
+- **Visual:** "Editorial": ivory and navy, brass accent, generous whitespace, and hairline rules. Formal serif headings (Source Serif 4) with Inter for body text; no other fonts on the main pages. Understated: no gradients, drop shadows, or animation beyond subtle hover and colour transitions.
+- **Naming:** the home page is "About me", not a CV. Call it that in labels, previews and docs.
 - **Layout:** on the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
 - **Navigation (two layers):** the **site bar** at the top lists pages only (About me, Events, and LinkedIn). It is identical on every page and underlines the current page. **Section links** within a page (`.section-nav`) are separate. On the CV page they sit in the left column under the role, in the line-and-label style, highlighting the section in view. On screens 900px wide and below they become a strip pinned under the header that scrolls sideways. The site bar collapses into the ☰ menu only below 560px.
 - **Components:** small uppercase tracked labels (`.card-k`, `.deal-meta`) above serif titles; a brass hairline under section headings; cards with thin borders that turn brass on hover.
@@ -44,11 +45,11 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - Plain static HTML and CSS, plus a little JavaScript. **No framework, no build step, and no npm dependencies in the repo.**
 - `styles.css`: tokens, dark mode (a single `prefers-color-scheme: dark` block), and all shared styles.
 - `script.js`: the ☰ menu, marking the current page in the site bar (`aria-current="page"`, matched by URL, so the nav HTML can stay identical on every page), highlighting the section in view in `.section-nav`, and the footer year. The site still works without it.
-- `index.html`: all CV content (About, Experience, Education, and Hobbies), marked with `<!-- ===== NAME ===== -->` comments.
+- `index.html`: the About me page (About, Experience, Education, and Hobbies), marked with `<!-- ===== NAME ===== -->` comments.
   - To add a role, copy an `<article class="entry">` block (newest first).
   - Deals and projects use `<div class="deal">` with a `.deal-meta` title; add a `.points` list underneath only if Justin wants a description.
 - **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page that uses it (`index.html`, `404.html`, and `events/index.html`; the trip page has its own top bar). Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
-- **Section links:** on the CV page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages can reuse `.section-nav` for their own sections.
+- **Section links:** on the About me page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages can reuse `.section-nav` for their own sections.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
 - **Never delete or edit `CNAME`.** Keep `.nojekyll`.
 
@@ -62,8 +63,8 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 
 ### Link previews (WhatsApp and others)
 - Every shareable page carries the same block of tags, marked `<!-- Link previews ... -->` in the `<head>`: `og:type`, `og:site_name`, `og:title`, `og:description`, `og:url` (the page's full address), `og:image` with its width, height, type and alt text, and `twitter:card` set to `summary_large_image`.
-- The site-wide banner is `img/og.jpg`: 1200×630 JPEG, about 40 KB. It is navy with gold, showing "CV & about me", "Justin Yeung" in Source Serif 4, a gold rule, "Bain & Company, Private Equity Group · London", "yeungjustin.com", and a "JY" mark. To change it, rebuild it at 1200×630 in the same style, keep it under about 300 KB, and keep important content away from the edges.
-- `og:image` must be a full `https://yeungjustin.com/...` address. A page with its own banner (like the trip page) uses its own image.
+- The site-wide banner is `img/og.jpg`: 1200×630 JPEG, about 40 KB. It is navy with gold, showing "About me", "Justin Yeung" in Source Serif 4, a gold rule, "Bain & Company, Private Equity Group · London", "yeungjustin.com", and a "JY" mark. To change it, rebuild it at 1200×630 in the same style, keep it under about 300 KB, and keep important content away from the edges.
+- `og:image` must be a full `https://yeungjustin.com/...` address, with a `?v=` number that is bumped whenever the banner changes, so WhatsApp fetches the new image. A page with its own banner (like the trip page) uses its own image.
 - WhatsApp caches a link's preview, so changes may not show on links that have already been shared.
 
 ### Events page `/events/`
@@ -135,7 +136,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 ## Open TODOs
 - [ ] Build out `/events/` (a separate session is planned).
 - [ ] Possible sub-pages: hobbies.
-- [ ] Optional: a headshot, an Open Graph preview image (`og:image`) for the home page, and a downloadable CV PDF.
+- [ ] Optional: a headshot and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
 
 ## Session log
@@ -152,5 +153,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: The whole site is now unlisted: `noindex, nofollow` on every page including the CV, the sitemap removed, and `robots.txt` kept open so search engines can see the tags.
 - 2026-12-01: Two-layer navigation: the site bar now lists pages (About me, Events, and LinkedIn) and marks the current one; CV section links moved to the left column, as a pinned strip on phones. Added the `/events/` placeholder. The ☰ menu now appears only below 560px.
 - 2026-12-01: Link previews: a site banner (`img/og.jpg`) and full preview tags on the CV and Events pages. Refactor: the trip page's old-address redirect now uses the current stylesheet tag, and the README lists the trip page's new location.
+- 2026-12-01: The home page is now called "About me" rather than a CV: banner reads "About me", docs updated.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
