@@ -69,5 +69,6 @@ Justin's personal site, a one-page CV and about-me at https://yeungjustin.com, s
 - 2026-11-30: The intro now says "I am interested in digital infrastructure". The five deal cards show titles only. The repo was sanitised again: the RSVP script was moved out of the repo, and the history was squashed to one commit.
 - 2026-12-01: Removed the bullets under the IBM, hackathon, and HKPASS cards and under the Macro Hive and Fountainhead entries. History squashed again.
 - 2026-11-30: `/morzine2027/`: the RSVP section shows a ski-level bar (Beginner, Intermediate, and Advanced; counts only, in shades of the page's gold). A ski level is required for a yes, including for a plus one. Only guests who have said yes see the bar.
+- 2026-12-01: `/morzine2027/`: a Resources section at the bottom (also in the top bar) with links to the Morzine and Avoriaz piste maps.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
