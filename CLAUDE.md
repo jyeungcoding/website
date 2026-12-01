@@ -4,12 +4,12 @@ Read this first in every session. Before finishing, update the **Session log** a
 
 > **This repository is public.** Everything in it, including this file and every commit message, is visible to anyone. Only write things here that could appear on the website itself. Personal context, career plans, CV details that aren't on the site, and anything else private must stay in the chat, never in the repo.
 
-> **The whole site is unlisted (Justin's decision, 2026-12-01).** Every page, including the About me page at `/`, must carry `<meta name="robots" content="noindex, nofollow">` so search engines don't list it; people reach pages only through links Justin shares. There is no `sitemap.xml`. `robots.txt` deliberately still allows crawling, because a search engine has to read a page to see its `noindex` tag (blocking it could leave pages listed). Every new page, including redirects and the future `/events/` page, follows this rule.
+> **The whole site is unlisted (Justin's decision, 2026-12-01).** Every page, including the About me page at `/`, must carry `<meta name="robots" content="noindex, nofollow">` so search engines don't list it; people reach pages only through links Justin shares. There is no `sitemap.xml`. `robots.txt` deliberately still allows crawling, because a search engine has to read a page to see its `noindex` tag (blocking it could leave pages listed). Every new page, including redirects and the `/events/` page, follows this rule.
 
 ## What this is
 Justin's personal site at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
-- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a placeholder, to be built out separately), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
+- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
 ## Style guide (living)
@@ -68,8 +68,11 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - WhatsApp caches a link's preview, so changes may not show on links that have already been shared.
 
 ### Events page `/events/`
-- A placeholder for now: a title and "Coming soon", built from the `404.html` template, so it has the site bar and footer. It is linked from the site bar as "Events".
-- A separate session will build it out (e.g. as an index of events such as the trip page below), following the sub-page steps above.
+- A grid of event cards (`events/index.html`), each with a thumbnail, a type and date label, a title, and a one-line description. Its own styles are in `events/page.css` and its script in `events/page.js`, each with its own `?v=` tag.
+- **Filters:** a search box, type chips, and All / Upcoming / Past. The default view is All. `page.js` builds the type chips from the cards' `data-type`, works out past or upcoming from the dates, and sorts upcoming soonest first, then past most recent first. Without JavaScript the filters stay hidden and every card shows.
+- **Each card stores its own tags:** `href="/events/NAME/"` (the plain page, never a personal `?g=` link), `data-type` (e.g. `Holiday`), `data-start` and `data-end` (`YYYY-MM-DD`). Its `.card-h` title must equal the event page's `<title>`. The thumbnail is an 800×500 JPEG at `events/img/NAME.jpg`, credited in the page's `.event-credits` line if it isn't Justin's own photo.
+- **Cards and pages must stay in sync:** every `events/NAME/index.html` needs exactly one card, and every card must point to a real page. `python3 tools/check_events.py` checks this, plus types, dates, thumbnails, and titles. Run it whenever an event page or card is added, renamed, or removed (workflow step 2).
+- To add an event: build its page at `events/NAME/`, add a thumbnail, copy a card in `events/index.html`, then run the check.
 
 ### Unlisted page `/events/morzine2027/`
 - A ski-trip page for a group of friends. It is deliberately left out of the nav and carries `noindex`.
@@ -87,7 +90,7 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 
 ## Workflow for each change
 1. Work on `main`. Justin has authorised pushing directly to `main` (no PRs).
-2. Validate every page with `npx --yes html-validate@8.24.0 "*.html" "*/index.html" "*/*/index.html"`. It must pass.
+2. Validate every page with `npx --yes html-validate@8.24.0 "*.html" "*/index.html" "*/*/index.html"`, and run `python3 tools/check_events.py`. Both must pass.
 3. Serve the site locally and check every affected page (including `404.html` and `/events/morzine2027/` when shared files change) in Playwright:
    - Sizes: desktop (1440px), tablet (iPad Mini), and phones (iPhone 13 and a 320px width).
    - Both light and dark mode.
@@ -134,7 +137,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - This sandbox can't reach yeungjustin.com, so ask Justin to confirm anything about the live site.
 
 ## Open TODOs
-- [ ] Build out `/events/` (a separate session is planned).
+- [x] Build out `/events/`.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
@@ -154,5 +157,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Two-layer navigation: the site bar now lists pages (About me, Events, and LinkedIn) and marks the current one; CV section links moved to the left column, as a pinned strip on phones. Added the `/events/` placeholder. The ☰ menu now appears only below 560px.
 - 2026-12-01: Link previews: a site banner (`img/og.jpg`) and full preview tags on the CV and Events pages. Refactor: the trip page's old-address redirect now uses the current stylesheet tag, and the README lists the trip page's new location.
 - 2026-12-01: The home page is now called "About me" rather than a CV: banner reads "About me", docs updated.
+- 2026-12-01: Built `/events/`: event cards with thumbnails, search, type chips, and All / Upcoming / Past (default All). Morzine 2027 is the first card, as a Holiday. Added `tools/check_events.py` to keep cards and event pages in sync.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Events · Justin Yeung</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Events and trips, coming soon.">
+  <meta name="description" content="Events and trips I host.">
   <link rel="canonical" href="https://yeungjustin.com/events/">
   <!-- Link previews (WhatsApp, iMessage, LinkedIn, Slack) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Justin Yeung">
   <meta property="og:title" content="Events · Justin Yeung">
-  <meta property="og:description" content="Events and trips, coming soon.">
+  <meta property="og:description" content="Events and trips I host.">
   <meta property="og:url" content="https://yeungjustin.com/events/">
   <meta property="og:image" content="https://yeungjustin.com/img/og.jpg?v=2">
   <meta property="og:image:type" content="image/jpeg">
@@ -27,6 +27,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="/styles.css?v=20261201-3">
   <script src="/script.js?v=20261201-3" defer></script>
+  <link rel="stylesheet" href="/events/page.css?v=20261201-1">
+  <script src="/events/page.js?v=20261201-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -50,10 +52,40 @@
   </header>
   <!-- NAV END -->
 
-  <!-- Placeholder: the Events page is to be built out. -->
-  <main id="main" class="page">
+  <main id="main" class="page events">
     <h1>Events</h1>
-    <p>Coming soon.</p>
+    <p>Events and trips I host.</p>
+
+    <!-- Filters: built and run by events/page.js. Hidden without JavaScript, when every card shows. -->
+    <div class="event-filters" role="search" hidden>
+      <input aria-label="Search events" class="event-search" type="search" placeholder="Search events" autocomplete="off">
+      <div class="chip-row" role="group" aria-label="Event type" data-filter="type">
+        <button class="chip" type="button" data-value="all" aria-pressed="true">All</button>
+      </div>
+      <div class="chip-row" role="group" aria-label="When" data-filter="when">
+        <button class="chip" type="button" data-value="all" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-value="upcoming" aria-pressed="false">Upcoming</button>
+        <button class="chip" type="button" data-value="past" aria-pressed="false">Past</button>
+      </div>
+    </div>
+
+    <!-- ===== EVENT CARDS =====
+         One card per event page in /events/NAME/. Link to the plain page, never a personal ?g= link.
+         data-type: the filter chip (one word). data-start / data-end: YYYY-MM-DD, used for Upcoming and Past.
+         Thumbnail: 800x500 JPEG in /events/img/NAME.jpg. Run tools/check_events.py after any change. -->
+    <div class="cards event-cards">
+      <a class="card event-card" href="/events/morzine2027/" data-type="Holiday" data-start="2027-03-12" data-end="2027-03-16">
+        <img class="event-thumb" src="/events/img/morzine2027.jpg" alt="Snowy Alpine slopes in the Portes du Soleil" width="800" height="500" loading="lazy">
+        <div class="event-body">
+          <p class="card-k">Holiday · 12–16 Mar 2027</p>
+          <p class="card-h">Morzine 2027</p>
+          <p class="event-desc">A long weekend skiing in the Alps.</p>
+        </div>
+      </a>
+    </div>
+    <p class="event-empty" hidden>No events match.</p>
+
+    <p class="event-credits">Photo: <a href="https://commons.wikimedia.org/wiki/File:Portes_Du_Soleil_Les_Crosets_Suisse_(120700979).jpeg">Portes du Soleil</a> by Martin Weinhardt, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped.</p>
   </main>
 
   <footer class="site-footer">

@@ -17,7 +17,8 @@ This is my personal site: an About me page, plus events. Claude edits it for me 
 | `styles.css` | The shared look for every page. Colours and fonts are at the top under `:root`, with dark mode just below. Dark mode follows the visitor's device setting |
 | `script.js` | Mobile menu, and highlighting the current section in the nav |
 | `404.html` | The "page not found" page |
-| `events/` | The Events page (`yeungjustin.com/events/`), a placeholder for now |
+| `events/` | The Events page (`yeungjustin.com/events/`): event cards with search and filters, its own `page.css` and `page.js`, and card thumbnails in `img/` |
+| `tools/check_events.py` | A check that every event page has exactly one card on the Events page, and every card points to a real page |
 | `events/morzine2027/` | The unlisted ski-trip page (`yeungjustin.com/events/morzine2027/`): `index.html`, its own `page.css` and `page.js`, and its photos in `img/` |
 | `morzine2027/` | Forwards the trip page's old address (and guests' personal links) to the new one. Keep it |
 | `img/og.jpg` | The banner shown when a link to the site is shared (WhatsApp, LinkedIn, etc.) |
