@@ -20,10 +20,10 @@
 <meta property="og:image:alt" content="You’re invited to Morzine 2027: a snowy Alpine valley">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=20261201-6">
+<link rel="stylesheet" href="/styles.css?v=20261201-8">
 <script src="/script.js?v=20261201-6" defer></script>
-<link rel="stylesheet" href="/events/morzine2027/page.css?v=20261201-3">
-<script src="/events/morzine2027/page.js?v=20261201-3" defer></script>
+<link rel="stylesheet" href="/events/morzine2027/page.css?v=20261201-4">
+<script src="/events/morzine2027/page.js?v=20261201-4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -47,7 +47,7 @@
   </header>
   <!-- NAV END -->
 
-  <nav class="section-nav strip" aria-label="On this page"><a href="#details">Trip details</a><a href="#itinerary">Itinerary</a><a href="#rsvp">RSVP</a><a href="#resources">Resources</a></nav>
+  <nav class="section-nav strip" aria-label="On this page"><a href="#details" data-guest-only hidden>Trip details</a><a href="#itinerary" data-guest-only hidden>Itinerary</a><a class="section-cta" href="#rsvp">RSVP</a><a href="#resources">Resources</a></nav>
 
 <div class="hero">
   <div class="hero-inner">
@@ -67,7 +67,7 @@
           <div><span class="label">Dates</span><b>12–16 Mar</b></div>
           <div><span class="label">Ski days</span><b>3</b></div>
           <div><span class="label">Annual leave</span><b>2 days</b></div>
-          <div><span class="label">Est. pp</span><b>~£800</b></div>
+          <div data-guest-only hidden><span class="label">Est. pp</span><b>~£800</b></div>
         </div>
       </div>
       <div class="stub">
@@ -80,7 +80,7 @@
 
 <main id="main">
   <!-- ===== TRIP DETAILS ===== -->
-  <section id="details">
+  <section id="details" data-guest-only hidden>
     <div class="sec-head"><span class="label">01</span><h2>Trip details</h2></div>
     <div class="info">
       <div class="card flights">
@@ -139,7 +139,7 @@
   </section>
 
   <!-- ===== ITINERARY ===== -->
-  <section id="itinerary">
+  <section id="itinerary" data-guest-only hidden>
     <div class="sec-head"><span class="label">02</span><h2>Itinerary</h2></div>
     <div class="days">
       <div class="day">
@@ -175,6 +175,7 @@
     <div class="rsvp">
       <div>
         <div class="sec-head stacked"><span class="label">03</span><h2 data-rsvp-title>Are you in?</h2></div>
+        <div class="rsvp-info" data-guest-only hidden>
         <p class="rsvp-intro">I’ll book flights for everyone who RSVPs yes by <b>Sunday 6 December</b>. After that, please book your own.</p>
         <div class="meter" id="meter" aria-hidden="true"></div>
         <p class="places" data-places-long>&nbsp;</p>
@@ -187,13 +188,14 @@
           <div><span>Chalet – last day to cancel for free</span><b>9 Feb 2027</b></div>
           <div><span>Van hire – free cancellation until pickup</span><b>12 Mar 2027</b></div>
         </div>
+        </div>
       </div>
       <div aria-live="polite">
         <div class="notice" id="loading"><p>Loading…</p></div>
 
         <div class="notice" id="no-link" hidden>
           <h3>Use your personal link</h3>
-          <p>RSVPs work through the personal link Justin sent you. If you don’t have one, message him.</p>
+          <p>Open the personal link Justin sent you for the full trip details and to RSVP. If you don’t have one, message him.</p>
         </div>
 
         <div class="notice" id="error" hidden>
@@ -261,14 +263,14 @@
     </div>
   </section>
 </main>
-<footer>
-  <p>Morzine 2027 · A JY ski trip</p>
-  <p class="credits">Chalet photo from the property listing. Other photos from Wikimedia Commons, cropped and resized:
-    <a href="https://commons.wikimedia.org/wiki/File:Portes_Du_Soleil_Les_Crosets_Suisse_(120700979).jpeg">Portes du Soleil</a> (top) and <a href="https://commons.wikimedia.org/wiki/File:Skiing_In_Portes_Du_Soleil_(121304495).jpeg">Skiing in Portes du Soleil</a> (Sunday) by Martin Weinhardt, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>;
-    <a href="https://commons.wikimedia.org/wiki/File:Easyjet_plane_@_Airport_@_Geneva_(23620720699).jpg">Geneva Airport</a> (Friday) and <a href="https://commons.wikimedia.org/wiki/File:Airport_@_Geneva_(23360331634).jpg">sunset at Geneva Airport</a> (Tuesday) by Guilhem Vellut, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>;
-    <a href="https://commons.wikimedia.org/wiki/File:Les_Gets_French_Alps_(58928024).jpeg">Les Gets</a> by Ricardo Pomares, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>;
-    and <a href="https://commons.wikimedia.org/wiki/File:Avoriaz_Ski_Center_(FRA)_2025.jpg">Avoriaz</a> by Terragio67, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
-</footer>
+  <!-- FOOTER START: the same on every page with the site bar. Optional: a .footer-credits line for photos on that page; the LinkedIn link on About me only. -->
+  <footer class="site-footer">
+    <div class="footer-main">
+      <p>© <span class="year">2026</span> Justin Yeung</p>
+      <p class="footer-credits">Photos: chalet from the property listing; <a href="https://commons.wikimedia.org/wiki/File:Portes_Du_Soleil_Les_Crosets_Suisse_(120700979).jpeg">Portes du Soleil</a> and <a href="https://commons.wikimedia.org/wiki/File:Skiing_In_Portes_Du_Soleil_(121304495).jpeg">Skiing in Portes du Soleil</a> by Martin Weinhardt, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Easyjet_plane_@_Airport_@_Geneva_(23620720699).jpg">Geneva Airport</a> and <a href="https://commons.wikimedia.org/wiki/File:Airport_@_Geneva_(23360331634).jpg">sunset at Geneva Airport</a> by Guilhem Vellut, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Les_Gets_French_Alps_(58928024).jpeg">Les Gets</a> by Ricardo Pomares, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; and <a href="https://commons.wikimedia.org/wiki/File:Avoriaz_Ski_Center_(FRA)_2025.jpg">Avoriaz</a> by Terragio67, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped and resized.</p>
+    </div>
+  </footer>
+  <!-- FOOTER END -->
 
 </body>
 </html>

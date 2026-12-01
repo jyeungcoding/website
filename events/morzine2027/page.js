@@ -64,6 +64,8 @@
     state = s;
     renderSpots(s.total, s.taken);
     var full = s.left <= 0, g = s.guest;
+    // Trip details, the itinerary, and the RSVP info are only shown to guests with a valid personal link.
+    all('[data-guest-only]').forEach(function (el) { el.hidden = !(code && g); });
     // The ski-level bar is only for guests who've said yes.
     renderLevels(g && (g.answer === 'yes' || g.answer === 'plus') ? s.levels : null);
     setText('[data-rsvp-title]', full && !(g && (g.answer === 'yes' || g.answer === 'plus')) ? 'Join the waitlist' : 'Are you in?');

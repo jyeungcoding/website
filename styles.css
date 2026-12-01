@@ -164,6 +164,7 @@ section + section { margin-top: 72px; }
 .section-nav a:hover { color: var(--ink); }
 .section-nav a.active { color: var(--ink); }
 .section-nav a.active::before { width: 56px; background: var(--accent); }
+.section-nav a[hidden] { display: none; } /* a page can hide a link (e.g. until a guest is recognised) */
 /* Variant for pages without a side column: a strip pinned under the header at every width,
    lined up with the site bar's content. (Same look as the phone strip on the About me page.) */
 .section-nav.strip {
@@ -179,6 +180,10 @@ section + section { margin-top: 72px; }
 .section-nav.strip a { flex: none; }
 .section-nav.strip a::before { content: none; }
 .section-nav.strip a.active { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+/* A call to action in the strip (e.g. RSVP): a gold pill. */
+.section-nav.strip a.section-cta { align-self: center; padding: 6px 14px; border-radius: 999px; background: var(--gold); color: var(--navy); }
+.section-nav.strip a.section-cta:hover { color: var(--navy); }
+.section-nav.strip a.section-cta.active { color: var(--navy); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--accent); }
 html:has(.section-nav.strip) { scroll-padding-top: calc(var(--header-h) + 46px + 24px); }
 
 /* --- Bullet lists --- */
