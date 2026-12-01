@@ -18,7 +18,9 @@ This is my personal site: a one-page CV and about-me. Claude edits it for me fro
 | `script.js` | Mobile menu, and highlighting the current section in the nav |
 | `404.html` | The "page not found" page |
 | `events/` | The Events page (`yeungjustin.com/events/`), a placeholder for now |
-| `morzine2027/` | The unlisted ski-trip page (`yeungjustin.com/morzine2027/`): `index.html`, its own `page.css` and `page.js`, and its photos in `img/`. Not in the menu or search results |
+| `events/morzine2027/` | The unlisted ski-trip page (`yeungjustin.com/events/morzine2027/`): `index.html`, its own `page.css` and `page.js`, and its photos in `img/` |
+| `morzine2027/` | Forwards the trip page's old address (and guests' personal links) to the new one. Keep it |
+| `img/og.jpg` | The banner shown when a link to the site is shared (WhatsApp, LinkedIn, etc.) |
 | `.htmlvalidate.json` | Settings for the HTML check Claude runs before each push |
 | `favicon.svg` | The browser-tab icon |
 | `CNAME` | The custom domain. Leave it alone |

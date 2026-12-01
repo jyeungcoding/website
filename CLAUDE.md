@@ -58,6 +58,13 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 3. Wrap the content in `<main id="main" class="page">` and build it from existing classes in `styles.css`. Put new reusable components in `styles.css`, and anything unique to the page in `name/page.css` (see Working principles).
 4. Give it `<meta name="robots" content="noindex, nofollow">` (every page is unlisted; see below). Add it to the nav on every page only if Justin wants it linked. There is no sitemap.
 5. If it matches a hobby, the Hobbies card can link to it.
+6. Give it link-preview tags (see Link previews below).
+
+### Link previews (WhatsApp and others)
+- Every shareable page carries the same block of tags, marked `<!-- Link previews ... -->` in the `<head>`: `og:type`, `og:site_name`, `og:title`, `og:description`, `og:url` (the page's full address), `og:image` with its width, height, type and alt text, and `twitter:card` set to `summary_large_image`.
+- The site-wide banner is `img/og.jpg`: 1200×630 JPEG, about 40 KB. It is navy with gold, showing "CV & about me", "Justin Yeung" in Source Serif 4, a gold rule, "Bain & Company, Private Equity Group · London", "yeungjustin.com", and a "JY" mark. To change it, rebuild it at 1200×630 in the same style, keep it under about 300 KB, and keep important content away from the edges.
+- `og:image` must be a full `https://yeungjustin.com/...` address. A page with its own banner (like the trip page) uses its own image.
+- WhatsApp caches a link's preview, so changes may not show on links that have already been shared.
 
 ### Events page `/events/`
 - A placeholder for now: a title and "Coming soon", built from the `404.html` template, so it has the site bar and footer. It is linked from the site bar as "Events".
@@ -144,5 +151,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Moved the trip page to `/events/morzine2027/` (ready for a future `/events/` page). `/morzine2027/` is now a redirect that keeps each guest's personal code, so links already sent still work.
 - 2026-12-01: The whole site is now unlisted: `noindex, nofollow` on every page including the CV, the sitemap removed, and `robots.txt` kept open so search engines can see the tags.
 - 2026-12-01: Two-layer navigation: the site bar now lists pages (About me, Events, and LinkedIn) and marks the current one; CV section links moved to the left column, as a pinned strip on phones. Added the `/events/` placeholder. The ☰ menu now appears only below 560px.
+- 2026-12-01: Link previews: a site banner (`img/og.jpg`) and full preview tags on the CV and Events pages. Refactor: the trip page's old-address redirect now uses the current stylesheet tag, and the README lists the trip page's new location.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
