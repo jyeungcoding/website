@@ -168,13 +168,14 @@ form .btn{background:var(--gold);color:var(--navy);padding:16px}
 .seg-2{grid-template-columns:1fr 1fr}
 .sec-head.stacked{display:block}.sec-head.stacked h2{margin-top:10px}
 .ring-txt b.small{font-size:30px}
+.ring-txt span.solo{margin-top:0;font-size:12px;line-height:1.4}
 .notice,.done{padding:28px;border:1px solid var(--gold);border-radius:14px;color:var(--on-navy)}
 .notice p,.done p{margin:1em 0}
 .notice h3,.done h3{font:600 24px/1.2 var(--serif);margin:0 0 6px}
 
 @media (max-width:900px){
  .hero{min-height:0;padding-top:clamp(72px,22vh,200px)}
- .ring{width:92px;height:92px}.ring-txt b{font-size:30px}.ring-txt span{font-size:8px;margin-top:3px}
+ .ring{width:92px;height:92px}.ring-txt b{font-size:30px}.ring-txt span{font-size:8px;margin-top:3px}.ring-txt span.solo{font-size:9px;margin-top:0}
  .pass{grid-template-columns:1fr}.stub{border-left:0;border-top:2px dashed var(--rule);flex-direction:row;align-items:center;padding:22px 24px}
  .stub::before{left:-13px;top:-14px}.stub::after{left:auto;right:-13px;top:-14px;bottom:auto}
  .count{font-size:52px}.pass-facts{grid-template-columns:1fr 1fr}.pass-main{padding:26px 24px}

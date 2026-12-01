@@ -28,13 +28,16 @@
   var C = 2 * Math.PI * 52, fill = $('ring-fill');
   fill.style.strokeDasharray = C;
   fill.style.strokeDashoffset = C;
-  function renderSpots(total, taken) {
-    var left = Math.max(0, total - taken), full = left <= 0;
+  // Visitors without a recognised personal link see the ring, but not how many spots are left.
+  function renderSpots(total, taken, guest) {
+    var left = Math.max(0, total - taken), full = left <= 0, count = guest || full;
     fill.style.strokeDashoffset = C * (1 - Math.min(taken, total) / total);
+    $('ring-num').hidden = !count;
     $('ring-num').textContent = full ? 'Full' : left;
     $('ring-num').classList.toggle('small', full);
-    $('ring-sub').innerHTML = full ? 'Waitlist<br>open' : 'of ' + total + ' spots<br>left';
-    $('ring').setAttribute('aria-label', full ? 'All spots taken' : left + ' of ' + total + ' spots left');
+    $('ring-sub').classList.toggle('solo', !count);
+    $('ring-sub').innerHTML = full ? 'Waitlist<br>open' : count ? 'of ' + total + ' spots<br>left' : 'Limited<br>spots';
+    $('ring').setAttribute('aria-label', full ? 'All spots taken' : count ? left + ' of ' + total + ' spots left' : 'Limited spots');
     setText('[data-places-long]', full ? 'All ' + total + ' spots are taken. Join the waitlist and I’ll let you know if one opens up.'
       : left === 1 ? 'Only 1 of ' + total + ' spots left.' : left + ' of ' + total + ' spots left.');
     var meter = $('meter'); meter.innerHTML = '';
@@ -62,8 +65,8 @@
   // ---- What the RSVP section shows ----
   function render(s, message) {
     state = s;
-    renderSpots(s.total, s.taken);
     var full = s.left <= 0, g = s.guest;
+    renderSpots(s.total, s.taken, !!(code && g));
     // Trip details, the itinerary, and the RSVP info are only shown to guests with a valid personal link.
     all('[data-guest-only]').forEach(function (el) { el.hidden = !(code && g); });
     // The ski-level bar is only for guests who've said yes.
