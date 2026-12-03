@@ -49,7 +49,6 @@ The site will grow into several connected pages, so keep one shared system rathe
 
 ## Refactor backlog
 Known places that don't follow the principles above. Ask Justin before tackling any of them.
-- On short laptop windows (under about 740px tall), the bottom of the sticky left column (Languages) is hidden until the end of the page. The section links stay visible. A fix could tighten spacing further or make the facts collapsible; ask Justin first.
 - `.section-nav.strip` repeats a few declarations from the phone version of `.section-nav` (inside the 900px media query). They could share one rule, but that means restructuring the About me page's section links; prove no visible change if doing it.
 - `.unit` (the location line under each role, e.g. "London") declares `font-size: 13px`, but `.entry p` overrides it, so it shows at 15px. Either delete the unused 13px or make it apply. Making it apply would be a visible change, so ask Justin first.
 
@@ -201,5 +200,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-03: Built the events platform's private side (no site changes): the Events database Sheet, with the Morzine trip's text and guests copied in, and the new script's code, both in Drive. The architecture document now records build progress, the script's replies, and next steps.
 - 2026-12-03: Events platform (private side, no site changes): one sign-in per guest at a time, automatic guest IDs and invite codes, invitations and RSVPs in one list with a column per question, and emails collected at first sign-in.
 - 2026-12-03: The events platform is live. Moved the backend to a dedicated Google account. Added `events/guest.js` and `events/guest.css` (sign-in by email, the RSVP form, who's going, and a "temporarily unavailable" message), `/events/verify/`, and the standard event page `/events/e/`. The Events list now loads its cards from the Sheet, with a "You're invited" badge and an Invited filter. The Morzine page now takes its text from the Sheet and uses the shared sign-in and RSVP form; it looks the same as before apart from the sign-in panel, "Signed in as… Sign out", and who's going. `tools/check_events.py` was rewritten for the new setup.
+- 2026-12-03: About me: removed Sectors from the left column (now Based in and Languages only). This also resolves the short-laptop backlog item; the column now fits a 1280×720 window.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
