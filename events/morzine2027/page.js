@@ -82,7 +82,9 @@
     var kicker = G.row(r, 'header', 'Kicker'), greeting = G.row(r, 'header', 'Greeting'), intro = G.row(r, 'header', 'Intro');
     if (kicker) slot('kicker').textContent = kicker.text;
     var hello = greeting ? greeting.text : 'Hi, you’re invited to the Alps.';
-    if (r.viewer && r.viewer.invited) hello = hello.replace(/^Hi\b/, 'Hi ' + r.viewer.name);
+    // Greet by name: signed-in guests, and visitors who opened their personal invite link but haven't signed in yet.
+    var name = r.viewer ? (r.viewer.invited ? r.viewer.name : '') : G.inviteName();
+    if (name) hello = hello.replace(/^Hi\b/, 'Hi ' + name);
     slot('greeting').textContent = hello;
     if (intro) G.text(slot('intro'), intro.text);
     var facts = G.rows(r, 'facts');
@@ -230,13 +232,14 @@
       info.hidden = true; G.clear(who);
       showSection('rsvp', true);
       title.textContent = 'Are you in?';
-      cta(r.viewer ? 'RSVP now →' : 'Sign in →');
+      cta('RSVP now →'); // the sign-in panel is in the RSVP section it links to
       if (box.dataset.mode === 'signin') return;
       box.dataset.mode = 'signin';
       G.signin(box, {
         title: 'Sign in to see trip details and RSVP',
         intro: 'Open the personal link Justin sent you for the full trip details and to RSVP, or sign in with your email if you’ve signed in before.',
         onDone: function () { box.dataset.mode = ''; load(); },
+        onName: function () { renderHeader(r); },
         onUnavailable: unavailable
       });
       return;
