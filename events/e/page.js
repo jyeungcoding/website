@@ -109,7 +109,7 @@
       showSection('rsvp', false);
       if (box.dataset.mode === 'signin') return; // already showing (e.g. the saved copy rendered first)
       box.dataset.mode = 'signin';
-      G.signin(box, { title: 'Sign in to see event details', intro: 'Use the email you signed in with before, and I’ll send you a code. Invited? Open the personal link I sent you.',
+      G.signin(box, { title: 'Sign in to see event details and RSVP', intro: 'Use the email you signed in with before, and I’ll send you a code. Invited? Open the personal link I sent you.',
         onDone: function () { box.dataset.mode = ''; load(); }, onUnavailable: function () { G.notice(box, G.UNAVAILABLE.title, G.UNAVAILABLE.text); } });
       return;
     }

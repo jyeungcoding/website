@@ -123,6 +123,7 @@
   function openPanel() {
     panel.hidden = false;
     G.signin(panel, {
+      title: 'Sign in to see your invitations',
       intro: 'Enter the email you signed in with before. I’ll send you a code.',
       onDone: function () { panel.hidden = true; load(); },
       onUnavailable: unavailable

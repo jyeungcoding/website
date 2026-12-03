@@ -148,9 +148,12 @@
   // invite first. opts: {title, intro, onDone(name), onUnavailable()}.
   function signin(node, opts) {
     opts = opts || {};
-    var request = '', timer = null;
+    var request = '', timer = null, verifying = false, finished = false;
+    // Every sign-in heading says why, e.g. "Sign in to see event details and RSVP".
+    var TITLE = opts.title || 'Sign in to see event details and RSVP';
 
     function done(name) {
+      finished = true;
       stop();
       set(INVITE, '', session);
       set(REQUEST, ''); set(RETURN, '');
@@ -184,7 +187,7 @@
       stop();
       clear(node);
       var box = el('div', 'g-panel');
-      box.appendChild(el('h3', 'g-title', title || opts.title || 'Sign in'));
+      box.appendChild(el('h3', 'g-title', title || TITLE));
       if (intro || opts.intro) box.appendChild(el('p', 'g-intro', intro || opts.intro));
       var input = el('input', 'g-input');
       input.type = 'email'; input.autocomplete = 'email'; input.required = true; input.placeholder = 'you@example.com';
@@ -221,12 +224,14 @@
       box.appendChild(form('g-verify', [textField('Code', input)], 'Sign in', function (finish) {
         var code = input.value.replace(/\D/g, '');
         if (code.length !== 6) return finish('Please enter the 6-digit code.');
+        verifying = true; // pause the background check, so it can't report the request as used while this succeeds
         call('verify', { request: request, code: code }).then(function (v) {
+          verifying = false;
           if (v.ok && v.key) return signedIn(v);
           if (v.error === 'wrong_code') return finish(message('wrong_code') + (v.tries_left ? ' ' + v.tries_left + (v.tries_left === 1 ? ' try' : ' tries') + ' left.' : ''));
-          if (v.error === 'too_many_tries' || v.error === 'expired') return emailStep('Sign in', '', message(v.error));
+          if (v.error === 'too_many_tries' || v.error === 'expired') return emailStep('', '', message(v.error));
           finish(message(v.error));
-        }, function () { finish(); down(); });
+        }, function () { verifying = false; finish(); down(); });
       }));
       var again = el('button', 'g-link', 'Use a different email');
       again.type = 'button';
@@ -241,12 +246,19 @@
     // checking every few seconds signs this page in either way.
     var before = '';
     function poll() {
-      if (document.hidden) return;
-      call('poll', { request: request }).then(function (r) {
+      if (document.hidden || verifying || finished) return;
+      var asked = request;
+      call('poll', { request: asked }).then(function (r) {
+        if (verifying || finished || asked !== request) return; // the code was entered meanwhile, or a new request started
         if (r.ok && r.key) return signedIn(r);
         if (r.error === 'expired') {
-          if (key() && key() !== before) return done(''); // the verify page in this browser finished the sign-in
-          emailStep('Sign in', '', message('expired'));
+          // The verify page in this browser may have just finished the sign-in: give it a moment to save the key.
+          stop();
+          setTimeout(function () {
+            if (finished) return;
+            if (key() && key() !== before) return done('');
+            emailStep('', '', message('expired'));
+          }, 2000);
         }
       }, function () { /* try again next time */ });
     }
@@ -258,10 +270,10 @@
     call('claim', { invite: invite, key: key(), browser: browser() }).then(function (r) {
       if (r.ok && r.signed_in) return done(r.name);
       if (r.ok && r.sent) return codeStep(r);
-      if (r.ok && r.needs_email) return emailStep('Hi ' + r.name, 'Enter your email to finish setting up. I’ll send you a code to confirm it.', '', true);
+      if (r.ok && r.needs_email) return emailStep('Hi ' + r.name, 'Enter your email to see the event details and RSVP. I’ll send you a code to confirm it.', '', true);
       set(INVITE, '', session);
-      if (r.ok && r.claimed) return emailStep('Sign in', 'This invite has already been set up. Sign in with your email to continue.');
-      emailStep('Sign in', '', r.error === 'not_recognised' ? 'This link doesn’t look right. Please message Justin.' : message(r.error));
+      if (r.ok && r.claimed) return emailStep('', 'This invite has already been set up. Sign in with your email to continue.');
+      emailStep('', '', r.error === 'not_recognised' ? 'This link doesn’t look right. Please message Justin.' : message(r.error));
     }, down);
   }
 

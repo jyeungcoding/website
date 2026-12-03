@@ -234,7 +234,7 @@
       if (box.dataset.mode === 'signin') return;
       box.dataset.mode = 'signin';
       G.signin(box, {
-        title: 'Sign in to RSVP',
+        title: 'Sign in to see trip details and RSVP',
         intro: 'Open the personal link Justin sent you for the full trip details and to RSVP, or sign in with your email if you’ve signed in before.',
         onDone: function () { box.dataset.mode = ''; load(); },
         onUnavailable: unavailable

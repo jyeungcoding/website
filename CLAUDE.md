@@ -165,8 +165,10 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [x] Build out `/events/`.
 - [x] Events platform: the Sheet and the script's code (kept in Drive, not this repo).
 - [x] Justin: deploy the new script from the dedicated account and share its web app address.
-- [ ] Justin: add WhatsApp numbers in People (emails fill in at first sign-in); turn on the daily clean-up and send a test sign-in email from the Sheet's Events menu; test sign-in and RSVP end to end with a test person.
-- [ ] Justin: copy across any RSVPs made on the old trip page after 3 Dec 2026, 14:45, then retire the old RSVP Sheet and script.
+- [x] Justin: turn on the daily clean-up.
+- [ ] Justin: add WhatsApp numbers in People (emails fill in at first sign-in).
+- [x] Justin: copy across any RSVPs made on the old trip page after 3 Dec 2026, 14:45 (done: up to date).
+- [ ] Justin: retire the old RSVP Sheet and its script in his personal account.
 - [x] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py`.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
@@ -201,5 +203,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-03: Events platform (private side, no site changes): one sign-in per guest at a time, automatic guest IDs and invite codes, invitations and RSVPs in one list with a column per question, and emails collected at first sign-in.
 - 2026-12-03: The events platform is live. Moved the backend to a dedicated Google account. Added `events/guest.js` and `events/guest.css` (sign-in by email, the RSVP form, who's going, and a "temporarily unavailable" message), `/events/verify/`, and the standard event page `/events/e/`. The Events list now loads its cards from the Sheet, with a "You're invited" badge and an Invited filter. The Morzine page now takes its text from the Sheet and uses the shared sign-in and RSVP form; it looks the same as before apart from the sign-in panel, "Signed in as… Sign out", and who's going. `tools/check_events.py` was rewritten for the new setup.
 - 2026-12-03: About me: removed Sectors from the left column (now Based in and Languages only). This also resolves the short-laptop backlog item; the column now fits a 1280×720 window.
+- 2026-12-03: Sign-in fixes: every sign-in heading now says why (e.g. "Sign in to see trip details and RSVP"), and entering the emailed code no longer flashes "That code has expired" before signing in (the background check now pauses while a code is being checked).
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
