@@ -16,6 +16,7 @@ Justin's personal site at https://yeungjustin.com, served by GitHub Pages from t
 - The site's full design, including the new **events platform** (event text and RSVPs served from a private Google Sheet through Apps Script, with guest sign-in by email), is in a private file, `site-architecture.md`, in the **Events** folder of Justin's Google Drive. The same folder holds the **Events database** Sheet and `apps-script.gs`, the master copy of the new script's code. None of these is ever copied into this repo.
 - **Read it before working on events, RSVPs, sign-in, or the Apps Script,** or whenever more context is needed. Its first section shows build progress and what to do next; its reply shapes and error messages are what the pages must follow. Use the Google Drive connector if the session has one (search Drive for `site-architecture.md`); otherwise ask Justin to paste the relevant section.
 - **Sensitive design details live only there:** the Sheet's layout, the script's requests and checks, and the sign-in and security set-up. Here, describe them only in general terms.
+- **Who maintains the Sheet:** Claude maintains the event content (events, their text, and RSVP questions) when Justin asks; Justin maintains the guest list and invitations; the script records sign-ins and RSVPs.
 - **Guest data stays out of the repo.** A session may read or edit the Sheet when a task needs it, but never copies names, emails, numbers, codes, or RSVPs into files, commits, or screenshots. Test pages with made-up sample data.
 - When a change affects the design, update that file too (upload the new version to the Events folder and bin the old one, or tell Justin exactly what to change), add a line to its version history, and keep it and this file consistent. Changes to the script go into `apps-script.gs` in Drive; Justin pastes them into the Sheet's Apps Script and deploys a new version.
 - **Status (2026-12-03):** the Sheet and the script's code are done, with the Morzine data copied in; the script is not deployed yet. The website still runs on the current setup described below until each page is switched over. Next repo step: the shared guest script (`events/guest.js`) and sign-in, then the Events list, the standard event page, and the Morzine switch-over, which can be separate sessions.
@@ -153,7 +154,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 ## Open TODOs
 - [x] Build out `/events/`.
 - [x] Events platform: the Sheet and the script's code (kept in Drive, not this repo).
-- [ ] Justin: deploy the new script from the Sheet and share its web app address; add guests' emails.
+- [ ] Justin: deploy the new script from the Sheet and share its web app address; add WhatsApp numbers (emails fill in at first sign-in).
 - [ ] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py` (order and details in the private architecture document).
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
@@ -185,5 +186,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Trip page: RSVP moved to the last section (after Resources), on the page and in the strip.
 - 2026-12-03: Planned an events platform (no site changes yet). Its design is in a private architecture document outside the repo; this file now points to it.
 - 2026-12-03: Built the events platform's private side (no site changes): the Events database Sheet, with the Morzine trip's text and guests copied in, and the new script's code, both in Drive. The architecture document now records build progress, the script's replies, and next steps.
+- 2026-12-03: Events platform (private side, no site changes): one sign-in per guest at a time, automatic guest IDs and invite codes, invitations and RSVPs in one list with a column per question, and emails collected at first sign-in.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
