@@ -12,6 +12,13 @@ Justin's personal site at https://yeungjustin.com, served by GitHub Pages from t
 - **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
+## Private architecture document
+- The site's full design, including a **planned** events platform (event text and RSVPs served from a private Google Sheet through Apps Script, with guest sign-in), is in a private file, `site-architecture.md`, in the Events folder of Justin's Google Drive. It is never copied into this repo.
+- **Read it when more context is needed,** and always before working on events, RSVPs, sign-in, or the Apps Script. Use the Google Drive connector if the session has one; otherwise ask Justin to paste the relevant section.
+- **Sensitive design details live only there:** the Sheet's layout, the script's requests and checks, and the sign-in and security set-up. Here, describe them only in general terms.
+- When a change affects the design, update that file too (or tell Justin exactly what to change), and keep it and this file consistent.
+- The events platform is not built yet. Until it is, the current setup described in this file applies.
+
 ## Style guide (living)
 Justin's preferences, gathered over time. When he states a new preference or corrects something, add or update a line here (only things fit for a public file) and apply it from then on. Newer entries win over older ones.
 - **Positioning:** present work experience from an investor's perspective, e.g. underwriting, the investment case, LBO inputs, value creation, downside protection, and sponsors.
@@ -144,6 +151,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 
 ## Open TODOs
 - [x] Build out `/events/`.
+- [ ] Build the events platform, following the build order in the private architecture document.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
@@ -172,5 +180,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-01: Trip page: the standard footer (photo credits under the copyright), RSVP as a gold pill in the section strip (`.section-cta`), and a shorter public view: without a recognised personal link, trip details, the itinerary, the cost estimate, and the RSVP details are hidden on screen.
 - 2026-12-01: Trip page: without a recognised personal link, the spots ring shows "Limited spots" instead of a count.
 - 2026-12-01: Trip page: RSVP moved to the last section (after Resources), on the page and in the strip.
+- 2026-12-03: Planned an events platform (no site changes yet). Its design is in a private architecture document outside the repo; this file now points to it.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
