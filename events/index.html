@@ -27,8 +27,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="/styles.css?v=20261201-8">
   <script src="/script.js?v=20261201-6" defer></script>
-  <link rel="stylesheet" href="/events/page.css?v=20261201-4">
-  <script src="/events/page.js?v=20261201-2" defer></script>
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/events/guest.css?v=20261203-1">
+  <link rel="stylesheet" href="/events/page.css?v=20261203-1">
+  <script src="/events/guest.js?v=20261203-1" defer></script>
+  <script src="/events/page.js?v=20261203-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -55,7 +58,11 @@
   <main id="main" class="page events">
     <h1>Events</h1>
 
-    <!-- Filters: built and run by events/page.js. Hidden without JavaScript, when every card shows. -->
+    <!-- Sign-in bar: built by events/guest.js and events/page.js -->
+    <div class="guest-bar" hidden></div>
+    <div class="guest-panel" hidden></div>
+
+    <!-- Filters: built and run by events/page.js once the events have loaded. -->
     <div class="event-filters" role="search" hidden>
       <input aria-label="Search events" class="event-search" type="search" placeholder="Search events" autocomplete="off">
       <div class="chip-groups">
@@ -67,24 +74,25 @@
           <button class="chip" type="button" data-value="upcoming" aria-pressed="false">Upcoming</button>
           <button class="chip" type="button" data-value="past" aria-pressed="false">Past</button>
         </div>
+        <div class="chip-row" role="group" aria-label="Invitations" data-filter="invited" hidden>
+          <button class="chip" type="button" data-value="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-value="yes" aria-pressed="false">Invited</button>
+        </div>
       </div>
     </div>
 
     <!-- ===== EVENT CARDS =====
-         One card per event page in /events/NAME/. Link to the plain page, never a personal ?g= link.
-         data-type: the filter chip (one word). data-start / data-end: YYYY-MM-DD, used for Upcoming and Past.
-         Thumbnail: 800x500 JPEG in /events/img/NAME.jpg. Run tools/check_events.py after any change. -->
-    <div class="cards event-cards">
-      <a class="card event-card" href="/events/morzine2027/" data-type="Holiday" data-start="2027-03-12" data-end="2027-03-16">
-        <img class="event-thumb" src="/events/img/morzine2027.jpg" alt="Snowy Alpine slopes in the Portes du Soleil" width="800" height="500" loading="lazy">
-        <div class="event-body">
-          <p class="card-k">Holiday · 12–16 Mar 2027</p>
-          <p class="card-h">Morzine 2027</p>
-          <p class="event-desc">A long weekend skiing in the Alps.</p>
-        </div>
-      </a>
+         Built by events/page.js from the Events tab of the events database (see CLAUDE.md).
+         These grey cards are placeholders until the list arrives.
+         Thumbnails: 800x500 JPEG at /events/img/ID.jpg, or /events/img/default.jpg if there isn't one. -->
+    <div class="cards event-cards" aria-busy="true">
+      <div class="card event-card is-loading" aria-hidden="true"><div class="event-thumb"></div><div class="event-body"><span class="skel short"></span><span class="skel mid"></span><span class="skel"></span></div></div>
+      <div class="card event-card is-loading" aria-hidden="true"><div class="event-thumb"></div><div class="event-body"><span class="skel short"></span><span class="skel mid"></span><span class="skel"></span></div></div>
+      <div class="card event-card is-loading" aria-hidden="true"><div class="event-thumb"></div><div class="event-body"><span class="skel short"></span><span class="skel mid"></span><span class="skel"></span></div></div>
     </div>
     <p class="event-empty" hidden>No events match.</p>
+    <div class="event-status" aria-live="polite" hidden></div>
+    <noscript><p class="event-status">This page needs JavaScript to show events.</p></noscript>
 
   </main>
 

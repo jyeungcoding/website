@@ -9,7 +9,7 @@ Read this first in every session. Before finishing, update the **Session log** a
 ## What this is
 Justin's personal site at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
-- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, and the unlisted trip page `/events/morzine2027/`. `/morzine2027/` is only a redirect to it (see below).
+- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, the unlisted trip page `/events/morzine2027/`, the standard event page `/events/e/?id=ID`, and `/events/verify/` (where the link in a sign-in email lands). `/morzine2027/` is only a redirect to the trip page (see below).
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
 ## Private architecture document
@@ -19,7 +19,7 @@ Justin's personal site at https://yeungjustin.com, served by GitHub Pages from t
 - **Who maintains the Sheet:** Claude maintains the event content (events, their text, and RSVP questions) when Justin asks; Justin maintains the guest list and invitations; the script records sign-ins and RSVPs.
 - **Guest data stays out of the repo.** A session may read or edit the Sheet when a task needs it, but never copies names, emails, numbers, codes, or RSVPs into files, commits, or screenshots. Test pages with made-up sample data.
 - When a change affects the design, update that file too (upload the new version to the Events folder and bin the old one, or tell Justin exactly what to change), add a line to its version history, and keep it and this file consistent. Changes to the script go into `apps-script.gs` in Drive; Justin pastes them into the Sheet's Apps Script and deploys a new version.
-- **Status (2026-12-03):** the Sheet and the script's code are done, with the Morzine data copied in; the script is not deployed yet. The website still runs on the current setup described below until each page is switched over. Next repo step: the shared guest script (`events/guest.js`) and sign-in, then the Events list, the standard event page, and the Morzine switch-over, which can be separate sessions.
+- **Status (2026-12-03):** live. A dedicated Google account owns the Events folder, the Sheet, and the script, and sends the sign-in emails (its address is private: never put it in the repo). The script is deployed, and its web app address is the `API` constant in `events/guest.js` (the address is public by design; the script's checks protect the data). The Events list, the standard page, sign-in, and the Morzine page all run on it. Build progress and next steps are in the architecture document's first section.
 
 ## Style guide (living)
 Justin's preferences, gathered over time. When he states a new preference or corrects something, add or update a line here (only things fit for a public file) and apply it from then on. Newer entries win over older ones.
@@ -57,10 +57,11 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - Plain static HTML and CSS, plus a little JavaScript. **No framework, no build step, and no npm dependencies in the repo.**
 - `styles.css`: tokens, dark mode (a single `prefers-color-scheme: dark` block), and all shared styles.
 - `script.js`: the ☰ menu, marking the current page in the site bar (`aria-current="page"`, matched by URL, so the nav HTML can stay identical on every page; a page inside a section, e.g. `/events/morzine2027/`, marks that section's link), highlighting the section in view in `.section-nav` (the last section when scrolled to the bottom), and the footer year. The site still works without it.
+- `events/guest.js` and `events/guest.css`: the shared guest system for every events page (see Events pages below).
 - `index.html`: the About me page (About, Experience, Education, and Hobbies), marked with `<!-- ===== NAME ===== -->` comments.
   - To add a role, copy an `<article class="entry">` block (newest first).
   - Deals and projects use `<div class="deal">` with a `.deal-meta` title; add a `.points` list underneath only if Justin wants a description.
-- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page (`index.html`, `404.html`, `events/index.html`, and `events/morzine2027/index.html`). Redirect pages (e.g. `morzine2027/index.html`) don't need it. Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
+- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page (`index.html`, `404.html`, `events/index.html`, `events/morzine2027/index.html`, `events/e/index.html`, and `events/verify/index.html`). Redirect pages (e.g. `morzine2027/index.html`) don't need it. Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
 - **Footer:** between `<!-- FOOTER START -->` and `<!-- FOOTER END -->`, the same on every page with the site bar: `© year Justin Yeung`, then, only if the page shows photos that need credit, a small `.footer-credits` line under it. The LinkedIn link appears in the footer on About me only. The trip page uses it too, with all its photo credits in the `.footer-credits` line.
 - **Section links:** on the About me page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages reuse `.section-nav` for their own sections; pages without a side column use `<nav class="section-nav strip" aria-label="On this page">` right after the site bar. `styles.css` sets the scroll offset for strip pages, so headings land just below the strip.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
@@ -80,28 +81,38 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - `og:image` must be a full `https://yeungjustin.com/...` address, with a `?v=` number that is bumped whenever the banner changes, so WhatsApp fetches the new image. A page with its own banner (like the trip page) uses its own image.
 - WhatsApp caches a link's preview, so changes may not show on links that have already been shared.
 
-### Events page `/events/`
-- A grid of event cards (`events/index.html`), each with a thumbnail, a type and date label, a title, and a one-line description (`.event-desc`). The page itself has no intro line under its heading. On wide screens the search box spans the page and the type and when chips sit side by side. Its own styles are in `events/page.css` and its script in `events/page.js`, each with its own `?v=` tag.
-- **Filters:** a search box, type chips, and All / Upcoming / Past. The default view is All. `page.js` builds the type chips from the cards' `data-type`, works out past or upcoming from the dates, and sorts newest first (by `data-start`). The filters are saved in the address (e.g. `/events/?type=holiday&when=past&q=ski`), so a filtered view can be shared; the defaults are left out of it. Without JavaScript the filters stay hidden and every card shows.
-- **Each card stores its own tags:** `href="/events/NAME/"` (the plain page, never a personal `?g=` link), `data-type` (e.g. `Holiday`), `data-start` and `data-end` (`YYYY-MM-DD`). Its `.card-h` title must equal the event page's `<title>`. The thumbnail is an 800×500 JPEG at `events/img/NAME.jpg`, credited in the footer's `.footer-credits` line if it isn't Justin's own photo.
-- **Cards and pages must stay in sync:** every `events/NAME/index.html` needs exactly one card, and every card must point to a real page. `python3 tools/check_events.py` checks this, plus types, dates, thumbnails, and titles. Run it whenever an event page or card is added, renamed, or removed (workflow step 2).
-- To add an event: build its page at `events/NAME/`, add a thumbnail, copy a card in `events/index.html`, then run the check.
+### Events pages: shared guest system
+- **Sheet = text and links; repo = design and photos.** Event cards and all event text come from the private events database (a Google Sheet) through the script. Anything guest-only is never written in the repo's HTML: it only reaches the page for a signed-in, invited guest. Hiding something on screen is not protection.
+- **`events/guest.js`** (shared by every events page, through `window.Guest`): the `API` address and every call to the script; the browser key in `localStorage` (`yj-key`, one site-wide key); reading a personal invite link's `?g=CODE` and removing it from the address bar; the sign-in panel (email, 6-digit code, and a check every 3 seconds so the emailed link works from any device); "Not you? Sign out"; text from the Sheet (inserted as text only; `[words](https://…)` becomes a link with `rel="noopener noreferrer"`, `**words**` becomes bold); the RSVP form (yes, yes with a named plus one, or no, plus the event's own questions); who's going; and a saved copy of each page's last reply, shown at once while fresh data loads.
+- **`events/guest.css`:** styles for those shared parts, built on the tokens in `styles.css`. A page with its own design restyles them inside its own sections in its `page.css` (the trip page does this for its navy RSVP panel), using the `g-` class names.
+- **Temporarily unavailable:** if `API` is empty or the script can't be reached or fails, pages show "Temporarily unavailable" instead of sign-in and RSVPs; the Events list shows its saved copy if it has one. Custom pages may keep their *public* text in the HTML as a fallback (the trip page does), which the Sheet's copy replaces when it loads.
+- **What visitors see:** not signed in, the public text and a sign-in panel; signed in but not invited, the public text with no RSVP section; invited, everything for invited guests and the RSVP form; going, also who's going and answer totals. Unknown email: "Sorry, we don't recognise that email."
+- **Every events page** carries `<meta name="referrer" content="no-referrer">` and loads `guest.css` and `guest.js` with the same `?v=` tag. `python3 tools/check_events.py` checks this, plus thumbnails, that the script address appears only in `guest.js`, and that no page links a personal `?g=` address.
+- **Testing:** the sandbox can reach the script, but never sign in or RSVP as a real guest. For screenshots, stub the script's replies in Playwright (`page.route`) with made-up names, in the shapes listed in the architecture document. The test backend used for this build replaced the `API` line in `guest.js` on the fly; Justin tests the real sign-in with a test person.
+
+### Events list `/events/`
+- Cards are built by `events/page.js` from the script's `events` reply: listed events for everyone, plus unlisted ones a signed-in guest is invited to, newest first. Each shows a thumbnail, a type and date label, a title, a one-line description, and, for a signed-in guest, a "You're invited" or "You're going" badge. Grey placeholder cards show until the list arrives. Its own styles are in `events/page.css`.
+- Above the filters: "Invited to something? Sign in" (opens the sign-in panel), or "Signed in as NAME · Not you? Sign out".
+- **Filters:** search, type chips (built from the events' types), All / Upcoming / Past, and, when signed in, All / Invited. They're saved in the address (e.g. `/events/?type=holiday&when=past&invited=yes&q=ski`), with defaults left out.
+- **Thumbnails:** 800×500 JPEG at `events/img/ID.jpg`; events without one use `events/img/default.jpg` (navy with a brass rule). Credit any photo that isn't Justin's in the footer's `.footer-credits` line.
+- **To add an event:** Claude adds its rows to the Sheet (Events, Details, and Questions; see the architecture document). That's all for a standard page. Optionally add a thumbnail, or build a custom page at `events/ID/` and set the event's `page` in the Sheet.
+
+### Standard event page `/events/e/?id=ID`
+- One template for every event without its own page (`events/e/index.html`, `page.css`, `page.js`). It shows the title, a kicker (type, dates, and place), the greeting and intro, the thumbnail, a facts list, and then any of Itinerary, Costs, Logistics, Resources, Notes, and RSVP that have rows in the Sheet; the rest, and their strip links, stay hidden.
+- Its link preview is the generic site banner ("You're invited"), since previews can't read text from the Sheet.
+
+### Sign-in link page `/events/verify/`
+- The link in the sign-in email opens `/events/verify/?t=TOKEN`. The page approves the request, and the page that asked for the email signs itself in within a few seconds. If that request started in the same browser, this page finishes the sign-in and links back.
 
 ### Unlisted page `/events/morzine2027/`
-- A ski-trip page for a group of friends, listed on the Events page and carrying `noindex`.
-- It has its own design, so the two-font rule doesn't apply (it uses Source Serif 4, Inter, and DM Mono). It uses the shared site bar, a `.section-nav.strip` (Trip details, Itinerary, Resources, and RSVP last as a gold `.section-cta`), the standard footer, and `script.js`.
-- Its script remembers a guest's personal code on their device (`localStorage`), so a guest who leaves through the site bar and comes back without `?g=` still sees their own invite. A code the RSVP script doesn't recognise is forgotten.
-- **Public and guest views (Justin, 2026-12-01):** without a recognised personal link, the page shows only the top card (dates, ski days, annual leave, the countdown, and the spots ring, which says "Limited spots" with no count, or "Full" once the trip is full), Resources, and the RSVP section's "use your personal link" message. RSVP is the last section on the page. Trip details, the itinerary, the cost estimate, and the RSVP details (flight note, spots bar, ski levels, and cancellation dates) carry `data-guest-only hidden`, and their strip links too; `page.js` shows them only once the RSVP script recognises the guest's code. Mark any new guest-only content the same way. **This only hides content on screen:** it is still in the page's HTML and this public repo, so anything genuinely private must not go on the page at all (it would have to come from the RSVP script instead).
-- It loads `styles.css` for the shared tokens (including `--mono`, `--accent-soft`, `--navy`, and `--gold`) and base styles.
-- Its own styles are in `events/morzine2027/page.css` and its script in `events/morzine2027/page.js`, each with its own `?v=` tag. Colours used only on that page are named once as page tokens at the top of `page.css`.
-- Its `.card` reuses the shared one with rounder corners and no padding. `page.css` cancels the shared `h2` underline and section spacing, because the page has its own heading style.
-- Keep the photo credits in its footer for any photo that stays.
-- **Old address:** the page used to be at `/morzine2027/`, and personal links were sent out with that address. `morzine2027/index.html` is now a redirect page that must stay: `morzine2027/redirect.js` sends visitors to `/events/morzine2027/`, keeping `?g=CODE` and any `#section`, and a `<noscript>` refresh covers browsers with scripts off. It keeps the link-preview tags so links already shared still preview correctly. Don't delete it.
-- **RSVPs:**
-  - They go to a Google Apps Script web app, whose URL is the `API` constant in `page.js`.
-  - **The script's code is not kept in this repo.** It lives in Justin's Apps Script project, so ask him to paste it if it needs changing.
-  - After a change, Justin redeploys it as a new version of the same deployment, so the URL stays the same.
-  - Personal invite links use `?g=CODE`, and the codes are never stored in the repo.
+- A ski-trip page for a group of friends, listed on the Events page and carrying `noindex`. It's a custom page: its own design, with its text from the Sheet.
+- It has its own design, so the two-font rule doesn't apply (it uses Source Serif 4, Inter, and DM Mono). It uses the shared site bar, a `.section-nav.strip` (Trip details, Itinerary, Resources, and RSVP last as a gold `.section-cta`), the standard footer, `script.js`, and `guest.js`.
+- **Where the text comes from:** `page.js` builds the header and facts, the flight, stay, and cost cards, the itinerary days, the resources, the RSVP notes, and the deadlines from the Sheet's Details rows, in the page's existing design. The public header, facts, and resources are also written in the HTML as a fallback. The photos stay in the repo; the itinerary photos are matched to the days in order (`PHOTOS` in `page.js`).
+- **What visitors see:** not signed in, the top card (dates, ski days, annual leave, the countdown, and a spots ring saying "Limited spots", or "Full"), Resources, and a sign-in panel in the RSVP section. Signed in and invited: also Trip details, the Itinerary, the cost estimate, the spots count, and the RSVP form (ski level is question 1 in the Sheet). Going: also the ski-level bar and who's going. Signed in but not invited: no RSVP section.
+- **Guests from the old page:** a guest whose personal code was saved on their device by the old version of the page (`morzine2027-invite` in `localStorage`) is taken through the invite sign-in with it; it's removed once they're signed in.
+- Its own styles are in `events/morzine2027/page.css` (page tokens at the top, plus the navy versions of the shared sign-in and RSVP parts) and its script in `events/morzine2027/page.js`, each with its own `?v=` tag.
+- Its `.card` reuses the shared one with rounder corners and no padding. `page.css` cancels the shared `h2` underline and section spacing, because the page has its own heading style. Keep the photo credits in its footer for any photo that stays.
+- **Old address:** the page used to be at `/morzine2027/`, and personal links were sent out with that address. `morzine2027/index.html` is a redirect page that must stay: `morzine2027/redirect.js` sends visitors to `/events/morzine2027/`, keeping `?g=CODE` and any `#section`, and a `<noscript>` refresh covers browsers with scripts off. It keeps the link-preview tags so links already shared still preview correctly. Don't delete it.
 
 ## Workflow for each change
 1. Work on `main`. Justin has authorised pushing directly to `main` (no PRs).
@@ -154,8 +165,10 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 ## Open TODOs
 - [x] Build out `/events/`.
 - [x] Events platform: the Sheet and the script's code (kept in Drive, not this repo).
-- [ ] Justin: deploy the new script from the Sheet and share its web app address; add WhatsApp numbers (emails fill in at first sign-in).
-- [ ] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py` (order and details in the private architecture document).
+- [x] Justin: deploy the new script from the dedicated account and share its web app address.
+- [ ] Justin: add WhatsApp numbers in People (emails fill in at first sign-in); turn on the daily clean-up and send a test sign-in email from the Sheet's Events menu; test sign-in and RSVP end to end with a test person.
+- [ ] Justin: copy across any RSVPs made on the old trip page after 3 Dec 2026, 14:45, then retire the old RSVP Sheet and script.
+- [x] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py`.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
@@ -187,5 +200,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-03: Planned an events platform (no site changes yet). Its design is in a private architecture document outside the repo; this file now points to it.
 - 2026-12-03: Built the events platform's private side (no site changes): the Events database Sheet, with the Morzine trip's text and guests copied in, and the new script's code, both in Drive. The architecture document now records build progress, the script's replies, and next steps.
 - 2026-12-03: Events platform (private side, no site changes): one sign-in per guest at a time, automatic guest IDs and invite codes, invitations and RSVPs in one list with a column per question, and emails collected at first sign-in.
+- 2026-12-03: The events platform is live. Moved the backend to a dedicated Google account. Added `events/guest.js` and `events/guest.css` (sign-in by email, the RSVP form, who's going, and a "temporarily unavailable" message), `/events/verify/`, and the standard event page `/events/e/`. The Events list now loads its cards from the Sheet, with a "You're invited" badge and an Invited filter. The Morzine page now takes its text from the Sheet and uses the shared sign-in and RSVP form; it looks the same as before apart from the sign-in panel, "Signed in as… Sign out", and who's going. `tools/check_events.py` was rewritten for the new setup.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

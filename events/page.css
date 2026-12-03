@@ -1,5 +1,10 @@
 /* Events page (/events/): only what is unique to this page. Shared cards, tokens and fonts come from /styles.css. */
 
+/* --- Sign-in bar and panel (components from /events/guest.css) --- */
+.guest-bar { margin-top: 20px; }
+.guest-panel { margin-top: 16px; max-width: 480px; }
+.guest-bar[hidden], .guest-panel[hidden], .chip-row[hidden], .event-status[hidden] { display: none; }
+
 /* --- Filters --- */
 .event-filters { margin-top: 32px; display: grid; gap: 12px; }
 .event-filters[hidden] { display: none; }
@@ -29,6 +34,9 @@
 .event-body { padding: 16px 20px 20px; }
 .event-desc { margin-top: 6px; font-size: 14px; color: var(--text); }
 .event-empty { margin-top: 24px; color: var(--muted); }
+.event-badge { margin-top: 10px; display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--accent-soft); border-radius: 999px; padding: 4px 10px; }
+.event-status { margin-top: 24px; max-width: 560px; }
+.event-card.is-loading .event-thumb { aspect-ratio: 16 / 10; background: var(--rule); }
 
 @media (max-width: 900px) {
   .event-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

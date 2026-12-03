@@ -1,0 +1,75 @@
+/* Shared guest components for every events page (sign-in, RSVP form, who's going, placeholders).
+   Built by /events/guest.js. Uses the tokens in /styles.css; a page may restyle these
+   inside its own sections (e.g. the trip page's navy RSVP panel) in its own page.css. */
+
+/* --- Panels and notices --- */
+.g-panel, .g-notice { padding: 24px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; }
+.g-title { margin: 0 0 6px; font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 1.25; color: var(--ink); }
+.g-intro, .g-notice p { margin: 0 0 16px; font-size: 15px; }
+.g-notice p:last-child { margin-bottom: 0; }
+.g-notice .g-link { margin-top: 4px; }
+
+/* --- Forms --- */
+.g-form { display: grid; gap: 18px; }
+.g-field label, .g-legend {
+  display: block; margin: 0 0 8px; padding: 0;
+  font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.g-input {
+  width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 11px 14px;
+  transition: border-color .15s;
+}
+.g-input::placeholder { color: var(--muted); }
+.g-input:focus { outline: none; border-color: var(--accent); }
+.g-code { max-width: 12ch; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+.g-notes { min-height: 96px; resize: vertical; }
+.g-btn {
+  justify-self: start; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  color: var(--navy); background: var(--gold); border: 0; border-radius: 999px; padding: 12px 22px;
+}
+.g-btn:disabled { opacity: .6; cursor: wait; }
+.g-link {
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0;
+  cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; justify-self: start;
+}
+.g-msg { margin: 0; font-size: 14px; font-weight: 500; color: var(--accent); }
+.g-hint { margin: -8px 0 0; font-size: 13px; color: var(--muted); }
+.g-flash { margin: 0; padding: 12px 14px; border-radius: 4px; background: var(--accent-soft); color: var(--ink); font-size: 14px; }
+.g-who { margin: 0; font-size: 14px; color: var(--muted); }
+.g-who b { color: var(--ink); font-weight: 600; }
+
+/* --- Segmented choices (radio buttons) --- */
+.g-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; position: relative; }
+.g-seg[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g-seg[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g-seg legend { grid-column: 1 / -1; float: left; width: 100%; }
+.g-seg input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.g-seg label {
+  display: block; text-align: center; padding: 12px 6px; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: var(--text); background: var(--bg); transition: border-color .15s;
+}
+.g-seg label:hover { border-color: var(--accent); }
+.g-seg input:checked + label { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.g-seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.g-seg input:disabled + label { opacity: .4; cursor: not-allowed; }
+.g-missing .g-input, .g-missing label { border-color: var(--accent); }
+
+/* --- Who's going and answer totals --- */
+.g-going { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.g-going li { font-size: 14px; padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+.g-going li.g-plus { background: none; box-shadow: inset 0 0 0 1px var(--rule); }
+.g-totals ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.g-totals li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.g-totals b { color: var(--ink); }
+
+/* --- Placeholders while text loads: grey blocks the size of the text, no animation --- */
+.skel { display: block; height: .9em; margin: .35em 0; border-radius: 3px; background: var(--rule); }
+.skel.short { width: 40%; }
+.skel.mid { width: 70%; }
+
+/* A readable width for a panel on its own (e.g. the sign-in link page). */
+.g-narrow { margin-top: 24px; max-width: 560px; }
+
+/* Last, so it wins over components that set display. */
+.g-form [hidden], .g-panel [hidden] { display: none; }

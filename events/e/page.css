@@ -1,0 +1,51 @@
+/* Standard event page (/events/e/): only what is unique to this template.
+   Tokens, headings, cards, and .points lists come from /styles.css; sign-in and RSVP parts from /events/guest.css. */
+
+.event-page section[hidden], .event-page [data-slot][hidden], .section-nav a[hidden] { display: none; }
+
+/* --- Header --- */
+.ev-head { max-width: 760px; }
+.ev-head h1 { margin-top: 8px; }
+.ev-greeting { margin: 14px 0 0; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--accent); }
+.ev-intro { margin: 14px 0 0; font-size: 17px; max-width: 70ch; }
+
+/* --- Photo and facts side by side --- */
+.ev-top { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.ev-top:has(.ev-photo[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.ev-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--rule); border-radius: 4px; }
+.ev-facts { margin: 0; padding-left: 20px; border-left: 2px solid var(--accent); display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 24px; }
+.ev-facts div { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.ev-facts dt { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ev-facts dd { margin: 2px 0 0; color: var(--ink); font-size: 16px; font-weight: 500; }
+.ev-guest { margin-top: 32px; }
+.ev-guest + section, .ev-guest[hidden] + section { margin-top: 72px; } /* the same gap as between sections */
+
+/* --- Sections --- */
+.ev-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 24px; }
+.ev-day { padding: 18px 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; }
+.ev-day h3 { margin: 6px 0 0; font-family: var(--serif); font-weight: 600; font-size: 20px; color: var(--ink); }
+.ev-day .points li { font-size: 15px; }
+.ev-list { margin: 16px 0 0; max-width: 760px; }
+.ev-list div { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.ev-list dt { font-weight: 600; color: var(--ink); }
+.ev-list dd { margin: 0; }
+.ev-list dd b { color: var(--ink); font-weight: 600; }
+.ev-total { margin: 20px 0 0; display: flex; align-items: baseline; gap: 14px; }
+.ev-total b { font-family: var(--serif); font-size: 40px; color: var(--ink); }
+.ev-total span { color: var(--muted); }
+.ev-links .card-h { margin-top: 2px; }
+.ev-small { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.ev-links a, .ev-list a, .ev-day a { color: var(--accent); }
+
+/* --- RSVP: details beside the form --- */
+.ev-rsvp { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+.ev-rsvp-info { display: grid; gap: 18px; }
+.ev-rsvp-info > * { margin: 0; }
+.ev-spots { font-family: var(--serif); font-size: 22px; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .ev-top, .ev-rsvp { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .ev-list div { grid-template-columns: 1fr; gap: 2px; }
+}

@@ -1,78 +1,157 @@
-/* Events page: search, type and when filters. Without this script every card simply shows. */
+// Events page: cards from the events database (through /events/guest.js), sign-in, and the filters
+// (search, type, when, and Invited). Filters are saved in the address, e.g. /events/?type=holiday&when=past&q=ski,
+// so a filtered view can be shared. Defaults are left out of the address.
 (function () {
-  var form = document.querySelector('.event-filters');
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.event-card'));
+  var G = window.Guest;
+  var grid = document.querySelector('.event-cards');
   var empty = document.querySelector('.event-empty');
-  if (!form || !cards.length) return;
+  var status = document.querySelector('.event-status');
+  var filters = document.querySelector('.event-filters');
+  var search = document.querySelector('.event-search');
+  var bar = document.querySelector('.guest-bar');
+  var panel = document.querySelector('.guest-panel');
+  var typeRow = document.querySelector('[data-filter="type"]');
+  var invitedRow = document.querySelector('[data-filter="invited"]');
+  var cards = [];
 
-  var today = new Date().toISOString().slice(0, 10);
-  var state = { q: '', type: 'all', when: 'all' };
+  var state = { type: 'all', when: 'all', invited: 'all', q: '' };
+  var url = new URLSearchParams(location.search);
+  ['type', 'when', 'invited'].forEach(function (k) { if (url.get(k)) state[k] = url.get(k).toLowerCase(); });
+  state.q = url.get('q') || '';
 
-  // Type chips come from the cards themselves, so a new type appears as soon as a card uses it.
-  var typeRow = form.querySelector('[data-filter="type"]');
-  var types = [];
-  cards.forEach(function (c) { if (types.indexOf(c.dataset.type) < 0) types.push(c.dataset.type); });
-  types.sort().forEach(function (t) {
-    var b = document.createElement('button');
-    b.className = 'chip'; b.type = 'button'; b.dataset.value = t; b.textContent = t;
-    b.setAttribute('aria-pressed', 'false');
-    typeRow.appendChild(b);
-  });
-
-  function isPast(c) { return (c.dataset.end || c.dataset.start) < today; }
-
-  // Newest first, by start date.
-  var grid = cards[0].parentNode;
-  cards.sort(function (a, b) { return b.dataset.start.localeCompare(a.dataset.start); })
-    .forEach(function (c) { grid.appendChild(c); });
-
-  // Filters live in the address (e.g. ?type=holiday&when=past&q=ski), so a filtered view can be shared.
-  var params = new URLSearchParams(location.search);
-  var search = form.querySelector('.event-search');
-  state.q = search.value = params.get('q') || '';
-  ['type', 'when'].forEach(function (f) {
-    var want = (params.get(f) || 'all').toLowerCase();
-    var row = form.querySelector('[data-filter="' + f + '"]');
-    var chip = Array.prototype.filter.call(row.children, function (b) { return b.dataset.value.toLowerCase() === want; })[0];
-    if (chip) select(chip);
-  });
-
-  function select(chip) {
-    var row = chip.parentNode;
-    state[row.dataset.filter] = chip.dataset.value;
-    Array.prototype.forEach.call(row.children, function (b) { b.setAttribute('aria-pressed', String(b === chip)); });
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  function saveToAddress() {
-    var p = new URLSearchParams();
-    if (state.type !== 'all') p.set('type', state.type.toLowerCase());
-    if (state.when !== 'all') p.set('when', state.when);
-    if (state.q.trim()) p.set('q', state.q.trim());
-    var qs = p.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  // ---- Cards ----
+  function card(e) {
+    var a = G.el('a', 'card event-card');
+    a.href = e.href;
+    a.dataset.type = (e.type || 'Other').toLowerCase();
+    a.dataset.start = e.start; a.dataset.end = e.end || e.start;
+    a.dataset.invited = e.invited ? 'yes' : '';
+    var img = G.el('img', 'event-thumb');
+    img.alt = ''; img.width = 800; img.height = 500; img.loading = 'lazy';
+    img.src = '/events/img/' + encodeURIComponent(e.id) + '.jpg';
+    img.addEventListener('error', function () { if (img.src.indexOf('default.jpg') < 0) img.src = '/events/img/default.jpg'; });
+    a.appendChild(img);
+    var body = G.el('div', 'event-body');
+    body.appendChild(G.el('p', 'card-k', [e.type, G.dates(e.start, e.end)].filter(Boolean).join(' · ')));
+    body.appendChild(G.el('p', 'card-h', e.title));
+    if (e.description) body.appendChild(G.el('p', 'event-desc', e.description));
+    if (e.invited) body.appendChild(G.el('p', 'event-badge', e.going ? 'You’re going' : 'You’re invited'));
+    a.appendChild(body);
+    a.searchText = [e.title, e.type, e.location, e.description].join(' ').toLowerCase();
+    return a;
   }
 
-  function apply() {
-    var q = state.q.trim().toLowerCase(), shown = 0;
+  function render(reply) {
+    G.clear(grid);
+    grid.removeAttribute('aria-busy');
+    cards = (reply.events || []).slice().sort(function (a, b) { return a.start < b.start ? 1 : a.start > b.start ? -1 : 0; }).map(card);
+    cards.forEach(function (c) { grid.appendChild(c); });
+
+    // Type chips from the events' types.
+    Array.prototype.slice.call(typeRow.querySelectorAll('.chip')).slice(1).forEach(function (c) { c.remove(); });
+    var types = [];
+    (reply.events || []).forEach(function (e) { var t = e.type || 'Other'; if (types.indexOf(t) < 0) types.push(t); });
+    types.sort().forEach(function (t) {
+      var b = G.el('button', 'chip', t); b.type = 'button'; b.dataset.value = t.toLowerCase(); b.setAttribute('aria-pressed', 'false');
+      typeRow.appendChild(b);
+    });
+    invitedRow.hidden = !reply.signed_in;
+    if (!reply.signed_in && state.invited !== 'all') state.invited = 'all';
+    filters.hidden = !cards.length;
+    if (!cards.length) { empty.textContent = 'No events yet.'; empty.hidden = false; } else empty.textContent = 'No events match.';
+    apply(false);
+    renderBar(reply);
+  }
+
+  // ---- Filters ----
+  function apply(save) {
+    var now = today(), shown = 0, q = state.q.trim().toLowerCase();
+    ['type', 'when', 'invited'].forEach(function (k) {
+      var row = document.querySelector('[data-filter="' + k + '"]');
+      var chips = row.querySelectorAll('.chip'), found = false;
+      chips.forEach(function (c) { var on = c.dataset.value === state[k]; found = found || on; c.setAttribute('aria-pressed', String(on)); });
+      if (!found) { state[k] = 'all'; chips[0].setAttribute('aria-pressed', 'true'); }
+    });
     cards.forEach(function (c) {
+      var past = c.dataset.end < now;
       var ok = (state.type === 'all' || c.dataset.type === state.type) &&
-        (state.when === 'all' || (state.when === 'past') === isPast(c)) &&
-        (!q || c.textContent.toLowerCase().indexOf(q) >= 0);
+        (state.when === 'all' || (state.when === 'past') === past) &&
+        (state.invited === 'all' || c.dataset.invited === 'yes') &&
+        (!q || c.searchText.indexOf(q) >= 0);
       c.hidden = !ok;
       if (ok) shown++;
     });
-    empty.hidden = shown > 0;
-    saveToAddress();
+    if (cards.length) empty.hidden = shown > 0;
+    if (save) {
+      var p = new URLSearchParams();
+      ['type', 'when', 'invited'].forEach(function (k) { if (state[k] !== 'all') p.set(k, state[k]); });
+      if (state.q.trim()) p.set('q', state.q.trim());
+      var s = p.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+    }
   }
-
-  search.addEventListener('input', function (e) { state.q = e.target.value; apply(); });
-  form.addEventListener('click', function (e) {
+  filters.addEventListener('click', function (e) {
     var chip = e.target.closest('.chip');
     if (!chip) return;
-    select(chip);
-    apply();
+    state[chip.parentNode.dataset.filter] = chip.dataset.value;
+    apply(true);
   });
+  search.value = state.q;
+  search.addEventListener('input', function () { state.q = search.value; apply(true); });
 
-  form.hidden = false;
-  apply();
+  // ---- Sign-in bar ----
+  function renderBar(reply) {
+    if (!G.configured || reply === null) { bar.hidden = true; return; }
+    bar.hidden = false;
+    if (reply.signed_in) {
+      panel.hidden = true;
+      return G.whoami(bar, reply.name, load);
+    }
+    G.clear(bar);
+    var p = G.el('p', 'g-who', 'Invited to something? ');
+    var b = G.el('button', 'g-link', 'Sign in'); b.type = 'button';
+    b.addEventListener('click', openPanel);
+    p.appendChild(b);
+    p.appendChild(document.createTextNode(' to see your invitations.'));
+    bar.appendChild(p);
+  }
+  function openPanel() {
+    panel.hidden = false;
+    G.signin(panel, {
+      intro: 'Enter the email you signed in with before. I’ll send you a code.',
+      onDone: function () { panel.hidden = true; load(); },
+      onUnavailable: unavailable
+    });
+    var input = panel.querySelector('input');
+    if (input) input.focus();
+  }
+
+  // ---- Loading ----
+  function unavailable() {
+    panel.hidden = true; bar.hidden = true;
+    G.notice(status, G.UNAVAILABLE.title, cards.length ? 'Sign-in is temporarily unavailable, so this list may be out of date. Please try again later.'
+      : 'Events are temporarily unavailable. Please try again later.');
+    status.hidden = false;
+    if (!cards.length) { G.clear(grid); grid.removeAttribute('aria-busy'); }
+  }
+  function load() {
+    var hadKey = !!G.key();
+    G.call('events', { key: G.key() }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      if (hadKey && !r.signed_in) G.forget(); // the browser key has expired
+      status.hidden = true;
+      G.cache('events', r);
+      render(r);
+      if (G.invite() && !r.signed_in) openPanel();
+    }).catch(unavailable);
+  }
+
+  var saved = G.cached('events');
+  if (saved) render(saved);
+  load();
 })();

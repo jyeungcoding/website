@@ -1,98 +1,73 @@
 #!/usr/bin/env python3
-"""Check that the cards on /events/ match the event pages that exist.
+"""Check the events pages are wired up consistently.
 
 Run from the repo root: python3 tools/check_events.py
-Every folder events/NAME/ with an index.html needs exactly one card, and every card
-must point to a real event page with a valid type, dates, thumbnail and matching title.
+
+Event cards and text now come from the events database (a private Google Sheet), so this check
+covers what lives in the repo:
+  - every events page is unlisted (noindex), hides its address from other sites (no-referrer),
+    and loads the shared guest script and styles with the same ?v= tag;
+  - every custom event page events/ID/ has a thumbnail events/img/ID.jpg, and the default thumbnail exists;
+  - the backend address appears only in events/guest.js, and is empty or an Apps Script web app address;
+  - no page carries a personal invite link (?g=) or leftover guest-only markup.
 """
-import datetime, html.parser, pathlib, re, sys
+import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EVENTS = ROOT / "events"
-
-
-class Cards(html.parser.HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.cards, self.cur, self.in_title = [], None, False
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        classes = (a.get("class") or "").split()
-        if tag == "a" and "event-card" in classes:
-            self.cur = dict(a, title="", img=None)
-            self.cards.append(self.cur)
-        elif self.cur is not None and tag == "img" and "event-thumb" in classes:
-            self.cur["img"] = a.get("src")
-        elif self.cur is not None and "card-h" in classes:
-            self.in_title = tag
-
-    def handle_endtag(self, tag):
-        if tag == self.in_title:
-            self.in_title = False
-        if tag == "a":
-            self.cur = None
-
-    def handle_data(self, data):
-        if self.in_title and self.cur is not None:
-            self.cur["title"] += data
-
-
-def page_title(path):
-    m = re.search(r"<title>(.*?)</title>", path.read_text(encoding="utf-8"), re.S)
-    return m.group(1).strip() if m else ""
-
-
-def valid_date(s):
-    try:
-        datetime.date.fromisoformat(s or "")
-        return True
-    except ValueError:
-        return False
+TEMPLATES = {"e", "verify"}  # shared pages under /events/ that aren't events themselves
 
 
 def main():
     errors = []
-    parser = Cards()
-    parser.feed((EVENTS / "index.html").read_text(encoding="utf-8"))
-    pages = sorted(p.parent.name for p in EVENTS.glob("*/index.html"))
+    pages = sorted(EVENTS.glob("**/index.html"))
+    tags = {}
+    for page in pages:
+        rel = page.relative_to(ROOT)
+        html = page.read_text(encoding="utf-8")
+        if '<meta name="robots" content="noindex, nofollow">' not in html:
+            errors.append(f"{rel}: missing the noindex tag")
+        if '<meta name="referrer" content="no-referrer">' not in html:
+            errors.append(f"{rel}: missing <meta name=\"referrer\" content=\"no-referrer\">")
+        for f in ("guest.js", "guest.css"):
+            m = re.search(r'/events/' + re.escape(f) + r'\?v=([\w-]+)', html)
+            if not m:
+                errors.append(f"{rel}: doesn't load /events/{f}")
+            else:
+                tags.setdefault(f, {})[str(rel)] = m.group(1)
+        if re.search(r'href="[^"]*[?&]g=', html):
+            errors.append(f"{rel}: links to a personal invite address (?g=)")
+        if "data-guest-only" in html:
+            errors.append(f"{rel}: has old data-guest-only markup; guest-only text must come from the Sheet")
 
-    linked = {}
-    for c in parser.cards:
-        href, name = c.get("href", ""), c["title"].strip() or "(untitled)"
-        m = re.fullmatch(r"/events/([a-z0-9-]+)/", href)
-        if not m:
-            errors.append(f"Card '{name}': link must be a plain /events/NAME/ address (no ?g= code), got '{href}'")
+    for f, by_page in tags.items():
+        if len(set(by_page.values())) > 1:
+            errors.append(f"/events/{f} is loaded with different ?v= tags: " + ", ".join(f"{p} {v}" for p, v in by_page.items()))
+
+    for folder in sorted(p for p in EVENTS.iterdir() if p.is_dir() and (p / "index.html").exists()):
+        if folder.name in TEMPLATES:
             continue
-        slug = m.group(1)
-        linked[slug] = linked.get(slug, 0) + 1
-        page = EVENTS / slug / "index.html"
-        if not page.exists():
-            errors.append(f"Card '{name}': links to {href}, but that page does not exist")
-        elif page_title(page) != c["title"].strip():
-            errors.append(f"Card '{name}': title differs from the page's <title> '{page_title(page)}'")
-        if not c.get("data-type"):
-            errors.append(f"Card '{name}': missing data-type")
-        start, end = c.get("data-start"), c.get("data-end", c.get("data-start"))
-        if not (valid_date(start) and valid_date(end)) or end < start:
-            errors.append(f"Card '{name}': data-start/data-end must be YYYY-MM-DD, end not before start")
-        img = c.get("img")
-        if not img or not (ROOT / img.lstrip("/")).exists():
-            errors.append(f"Card '{name}': thumbnail '{img}' not found")
+        if not (EVENTS / "img" / f"{folder.name}.jpg").exists():
+            errors.append(f"Event page /events/{folder.name}/ has no thumbnail events/img/{folder.name}.jpg")
+    if not (EVENTS / "img" / "default.jpg").exists():
+        errors.append("events/img/default.jpg (the fallback thumbnail) is missing")
 
-    for slug in pages:
-        if slug not in linked:
-            errors.append(f"Page /events/{slug}/ has no card on /events/")
-    for slug, n in linked.items():
-        if n > 1:
-            errors.append(f"/events/{slug}/ has {n} cards; expected one")
+    guest = (EVENTS / "guest.js").read_text(encoding="utf-8")
+    m = re.search(r"var API = '([^']*)';", guest)
+    if not m:
+        errors.append("events/guest.js: can't find the API constant")
+    elif m.group(1) and not re.fullmatch(r"https://script\.google\.com/macros/s/[\w-]+/exec", m.group(1)):
+        errors.append("events/guest.js: API must be empty or an Apps Script web app address")
+    for f in ROOT.rglob("*"):
+        if f.suffix in (".js", ".html") and f != EVENTS / "guest.js" and "script.google.com" in f.read_text(encoding="utf-8", errors="ignore"):
+            errors.append(f"{f.relative_to(ROOT)}: the backend address belongs only in events/guest.js")
 
     if errors:
         print("Events check failed:")
         for e in errors:
             print("  - " + e)
         sys.exit(1)
-    print(f"Events check passed: {len(parser.cards)} card(s), {len(pages)} event page(s).")
+    print(f"Events check passed: {len(pages)} events page(s); backend address {'set' if m and m.group(1) else 'not set yet'}.")
 
 
 if __name__ == "__main__":

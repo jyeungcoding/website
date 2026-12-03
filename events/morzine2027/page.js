@@ -1,204 +1,303 @@
-// Morzine 2027 trip page: countdown and RSVP form. The site bar and section links use /script.js.
+// Morzine 2027 trip page: fills the page's own design with text from the events database
+// (through /events/guest.js), plus the countdown, the spots ring, the ski-level bar, and who's going.
+// Sign-in and the RSVP form come from guest.js. The site bar and section links use /script.js.
 (function () {
-  // RSVP backend: a Google Apps Script web app.
-  // It only ever returns the spot count and,
-  // for a valid personal code (?g=...), that one guest's own details.
-  var API = 'https://script.google.com/macros/s/AKfycbyJFmjh2gzdyDKGZBIs_NhTZLyeEcalOtYhxB55GBGd6ZLj1_COAXXe3hxKgQy1YdRn/exec';
-
-  // Personal code (?g=...). It's remembered on this device, so a guest who leaves through the
-  // site bar (e.g. to Events) and comes back without it still sees their own invite.
-  var KEY = 'morzine2027-invite';
-  var code = new URLSearchParams(location.search).get('g') || '';
-  try {
-    if (code) localStorage.setItem(KEY, code);
-    else if ((code = localStorage.getItem(KEY) || '')) history.replaceState(null, '', location.pathname + '?g=' + encodeURIComponent(code) + location.hash);
-  } catch (e) { /* storage blocked: the code from the link still works */ }
-  var state = null;
-
+  var G = window.Guest, ID = 'morzine2027';
+  function slot(n) { return document.querySelector('[data-slot="' + n + '"]'); }
   function $(id) { return document.getElementById(id); }
-  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
-  function setText(sel, text) { all(sel).forEach(function (el) { el.textContent = text; }); }
-  function show(id) { ['loading', 'no-link', 'error', 'rsvp-form', 'waitlist-form', 'done'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function showSection(id, on) {
+    $(id).hidden = !on;
+    var link = document.querySelector('.section-nav a[href="#' + id + '"]');
+    if (link) link.hidden = !on;
+  }
 
-  // Countdown to departure, worked out from the visitor's date each time the page loads.
-  var d = Math.ceil((new Date('2027-03-12T00:00:00') - new Date()) / 864e5);
-  $('count').textContent = d > 0 ? d : 0;
+  // Itinerary photos, in the order of the days in the Sheet. Credits are in the footer.
+  var PHOTOS = [
+    ['fri.jpg', 'An easyJet plane on the runway at Geneva Airport'],
+    ['sat.jpg', 'Les Gets in the snow at dusk'],
+    ['piste.jpg', 'A freshly groomed piste below a snowy peak in the Portes du Soleil'],
+    ['sun.jpg', 'Avoriaz ski resort under fresh snow'],
+    ['home.jpg', 'Sunset over the runway at Geneva Airport']
+  ];
+
+  // Guests who still have their personal code saved from the old version of this page carry on with it.
+  var OLD = 'morzine2027-invite';
+  try {
+    var old = localStorage.getItem(OLD);
+    if (old && G.key()) localStorage.removeItem(OLD);
+    else if (old && !G.invite()) G.useInvite(old);
+  } catch (e) { /* storage blocked */ }
+
+  // ---- Countdown ----
+  function countdown(start) { $('count').textContent = G.daysUntil(start || '2027-03-12'); }
+  countdown();
 
   // ---- Spots: the ring at the top and the bar in the RSVP section ----
   var C = 2 * Math.PI * 52, fill = $('ring-fill');
   fill.style.strokeDasharray = C;
-  fill.style.strokeDashoffset = C;
-  // Visitors without a recognised personal link see the ring, but not how many spots are left.
-  function renderSpots(total, taken, guest) {
-    var left = Math.max(0, total - taken), full = left <= 0, count = guest || full;
-    fill.style.strokeDashoffset = C * (1 - Math.min(taken, total) / total);
-    $('ring-num').hidden = !count;
-    $('ring-num').textContent = full ? 'Full' : left;
-    $('ring-num').classList.toggle('small', full);
-    $('ring-sub').classList.toggle('solo', !count);
-    $('ring-sub').innerHTML = full ? 'Waitlist<br>open' : count ? 'of ' + total + ' spots<br>left' : 'Limited<br>spots';
-    $('ring').setAttribute('aria-label', full ? 'All spots taken' : count ? left + ' of ' + total + ' spots left' : 'Limited spots');
-    setText('[data-places-long]', full ? 'All ' + total + ' spots are taken. Join the waitlist and I’ll let you know if one opens up.'
-      : left === 1 ? 'Only 1 of ' + total + ' spots left.' : left + ' of ' + total + ' spots left.');
-    var meter = $('meter'); meter.innerHTML = '';
-    for (var i = 0; i < total; i++) { var dot = document.createElement('i'); if (i < taken) dot.className = 'on'; meter.appendChild(dot); }
+  // Visitors who aren't invited see "Limited spots" (or "Full"), not the count.
+  function renderSpots(s) {
+    s = s || {};
+    var counts = !!s.capacity, full = !!s.full, total = s.capacity || 0, taken = Math.min(s.taken || 0, total);
+    fill.style.strokeDashoffset = counts ? C * (1 - taken / total) : full ? 0 : C * 0.35;
+    var num = $('ring-num'), sub = $('ring-sub');
+    num.hidden = !(counts || full);
+    num.textContent = full ? 'Full' : s.left;
+    num.classList.toggle('small', full);
+    sub.classList.toggle('solo', !(counts || full));
+    G.clear(sub);
+    var lines = full ? ['Waitlist', 'open'] : counts ? ['of ' + total + ' spots', 'left'] : ['Limited', 'spots'];
+    sub.appendChild(document.createTextNode(lines[0])); sub.appendChild(G.el('br')); sub.appendChild(document.createTextNode(lines[1]));
+    $('ring').setAttribute('aria-label', full ? 'All spots taken' : counts ? s.left + ' of ' + total + ' spots left' : 'Limited spots');
+    if (!counts) return;
+    slot('places').textContent = full ? 'All ' + total + ' spots are taken. Join the waitlist and I’ll let you know if one opens up.'
+      : s.left === 1 ? 'Only 1 of ' + total + ' spots left.' : s.left + ' of ' + total + ' spots left.';
+    var meter = G.clear($('meter'));
+    for (var i = 0; i < total; i++) meter.appendChild(G.el('i', i < taken ? 'on' : ''));
   }
+  renderSpots(null);
 
-  // ---- Ski levels of everyone coming (counts only); colours come from page.css ----
-  var LEVELS = [['Beginner', 'lv-beg'], ['Intermediate', 'lv-int'], ['Advanced', 'lv-adv']];
-  function renderLevels(levels) {
+  // ---- Ski levels of everyone going (counts only); colours come from page.css ----
+  var SHADES = ['lv-beg', 'lv-int', 'lv-adv'];
+  function renderLevels(r) {
+    var q = (r.questions || []).filter(function (x) { return x.show_totals; })[0];
+    var counts = q && r.question_totals && r.question_totals[q.id];
     var total = 0;
-    if (levels) LEVELS.forEach(function (l) { total += levels[l[0]] || 0; });
+    if (counts) Object.keys(counts).forEach(function (k) { total += counts[k]; });
     $('levels').hidden = !total;
     if (!total) return;
-    var bar = $('lv-bar'), key = $('lv-key');
-    bar.innerHTML = ''; key.innerHTML = '';
-    LEVELS.forEach(function (l) {
-      var n = levels[l[0]] || 0;
-      if (n) { var seg = document.createElement('i'); seg.style.flex = n; seg.className = l[1]; bar.appendChild(seg); }
-      var li = document.createElement('li'), label = document.createElement('span'), dot = document.createElement('i'), b = document.createElement('b');
-      dot.className = l[1]; label.appendChild(dot); label.appendChild(document.createTextNode(l[0]));
-      b.textContent = n; li.appendChild(label); li.appendChild(b); key.appendChild(li);
+    slot('levels-title').textContent = q.label + 's';
+    var bar = G.clear($('lv-bar')), key = G.clear($('lv-key'));
+    q.options.forEach(function (o, i) {
+      var n = counts[o] || 0, cls = SHADES[i % SHADES.length];
+      if (n) { var seg = G.el('i', cls); seg.style.flex = n; bar.appendChild(seg); }
+      var li = G.el('li'), label = G.el('span');
+      label.appendChild(G.el('i', cls)); label.appendChild(document.createTextNode(o));
+      li.appendChild(label); li.appendChild(G.el('b', '', String(n))); key.appendChild(li);
     });
   }
 
-  // ---- What the RSVP section shows ----
-  function render(s, message) {
-    state = s;
-    var full = s.left <= 0, g = s.guest;
-    renderSpots(s.total, s.taken, !!(code && g));
-    // Trip details, the itinerary, and the RSVP info are only shown to guests with a valid personal link.
-    all('[data-guest-only]').forEach(function (el) { el.hidden = !(code && g); });
-    // The ski-level bar is only for guests who've said yes.
-    renderLevels(g && (g.answer === 'yes' || g.answer === 'plus') ? s.levels : null);
-    setText('[data-rsvp-title]', full && !(g && (g.answer === 'yes' || g.answer === 'plus')) ? 'Join the waitlist' : 'Are you in?');
-    setText('[data-cta]', full ? 'Join the waitlist →' : 'RSVP now →');
-
-    if (!code) { show('no-link'); return; }
-    if (!g) { try { localStorage.removeItem(KEY); } catch (e) {} return fail('This link doesn’t look right', 'Please check you’ve used the full personal link Justin sent you, or message him.'); }
-
-    $('hello').textContent = 'Hi ' + g.name + ', you’re invited to the Alps.';
-    setText('[data-guest-name]', g.name);
-
-    if (g.answer === 'yes' || g.answer === 'plus') {
-      setText('[data-cta]', 'You’re in ✓');
-      setText('[data-done-title]', 'Can’t wait to see you in Morzine, ' + g.name + '!');
-      setText('[data-done-text]', 'You’re down as ' + (g.answer === 'plus' ? 'coming with a plus one' : 'coming') + '. I’ll be in touch about flights.');
-      return show('done');
-    }
-    if (g.answer === 'wait' || g.answer === 'waitplus') {
-      if (s.left >= 1) {
-        prepareRsvp(s, g);
-        $('said-no').textContent = 'A spot has opened up since you joined the waitlist. Grab it while it’s there!';
-        $('said-no').hidden = false;
-        return show('rsvp-form');
-      }
-      setText('[data-done-title]', 'You’re on the waitlist.');
-      setText('[data-done-text]', 'I’ll let you know if ' + (g.answer === 'waitplus' ? 'two spots open' : 'a spot opens') + ' up.');
-      return show('done');
-    }
-    if (full) {
-      if (message) flash(message);
-      return show('waitlist-form');
-    }
-    prepareRsvp(s, g);
-    $('said-no').hidden = g.answer !== 'no';
-    $('said-no').textContent = 'You said no last time. If your plans have changed, you can still say yes.';
-    if (message) flash(message);
-    show('rsvp-form');
-  }
-
-  function prepareRsvp(s, g) {
-    var noRoomForPlus = s.left < 2;
-    $('a-plus').disabled = noRoomForPlus;
-    $('plus-hint').hidden = !noRoomForPlus;
-    if (noRoomForPlus && $('a-plus').checked) $('a-yes').checked = true;
-    if (g.level) all('input[name=level]').forEach(function (r) { r.checked = r.value === g.level; });
-    if (g.notes && !$('notes').value) $('notes').value = g.notes;
-    updateLevel();
-  }
-
-  function flash(text) { $('said-no').textContent = text; $('said-no').hidden = false; }
-
-  function fail(title, text) {
-    setText('[data-error-title]', title);
-    setText('[data-error-text]', text);
-    show('error');
-  }
-
-  // Ski level only matters if you're coming; a plus one needs theirs too.
-  function updateLevel() {
-    var no = $('a-no').checked;
-    $('level-group').hidden = no;
-    $('plus-level-group').hidden = !$('a-plus').checked;
-    $('yes-final').hidden = no;
-    $('level-hint').hidden = true;
-  }
-  all('input[name=answer]').forEach(function (r) { r.addEventListener('change', updateLevel); });
-  all('input[name=level], input[name=plevel]').forEach(function (r) { r.addEventListener('change', function () { $('level-hint').hidden = true; }); });
-
-  // ---- Talking to the RSVP backend ----
-  function load() {
-    if (!API) { renderSpots(8, 0); return fail('RSVPs open soon', 'The RSVP form isn’t switched on yet. Check back shortly.'); }
-    fetch(API + '?g=' + encodeURIComponent(code))
-      .then(function (r) { return r.json(); })
-      .then(function (s) { if (!s.ok && !s.total) throw new Error(s.error); render(s); })
-      .catch(function () {
-        $('ring-num').textContent = '–';
-        fail('Something went wrong', 'The RSVP form couldn’t load. Please try again later, or message Justin.');
+  // ---- Header and facts ----
+  function renderHeader(r) {
+    var kicker = G.row(r, 'header', 'Kicker'), greeting = G.row(r, 'header', 'Greeting'), intro = G.row(r, 'header', 'Intro');
+    if (kicker) slot('kicker').textContent = kicker.text;
+    var hello = greeting ? greeting.text : 'Hi, you’re invited to the Alps.';
+    if (r.viewer && r.viewer.invited) hello = hello.replace(/^Hi\b/, 'Hi ' + r.viewer.name);
+    slot('greeting').textContent = hello;
+    if (intro) G.text(slot('intro'), intro.text);
+    var facts = G.rows(r, 'facts');
+    if (facts.length) {
+      var f = G.clear(slot('facts'));
+      facts.forEach(function (d) {
+        var w = G.el('div'); w.appendChild(G.el('span', 'label', d.label)); w.appendChild(G.el('b', '', d.value || d.text)); f.appendChild(w);
       });
+    }
+    countdown(r.event.start);
   }
 
-  function send(form, answer, level, plusLevel, notes) {
-    var button = form.querySelector('button');
-    button.disabled = true; button.textContent = 'Sending…';
-    // Sent as plain text so the browser doesn't need a CORS preflight, which Apps Script can't answer.
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ code: code, answer: answer, level: level, plusLevel: plusLevel, notes: notes }) })
-      .then(function (r) { return r.json(); })
-      .then(function (s) {
-        button.disabled = false; button.textContent = form.id === 'rsvp-form' ? 'Send RSVP' : 'Join the waitlist';
-        if (s.ok) {
-          if (answer === 'no') {
-            render(s);
-            setText('[data-done-title]', 'Thanks for letting me know.');
-            setText('[data-done-text]', 'If your plans change, come back to this link and you can still say yes while there’s room.');
-            $('done').hidden = false; form.hidden = true;
-            setTimeout(function () { render(state); }, 6000);
-          } else {
-            render(s);
-          }
-          return;
+  // ---- Trip details: flights, stay, and costs ----
+  function cardTitle(text) { return G.el('h3', 'card-title', text); }
+  function flights(r) {
+    var gs = G.groups(G.rows(r, 'flights'));
+    if (!gs.length) return null;
+    var card = G.el('div', 'card flights'), legs = G.el('div', 'legs');
+    gs.forEach(function (g) {
+      if (!g.group) { if (g.head) card.appendChild(cardTitle(g.head.label)); return; }
+      var bp = G.el('div', 'bp');
+      if (g.head) bp.appendChild(G.el('span', 'label when', g.head.label));
+      function place(d, cls) { var w = G.el('div', cls); w.appendChild(G.el('div', 'iata', d.value)); w.appendChild(G.el('div', 'city', d.text)); return w; }
+      g.items.forEach(function (d) {
+        if (d.label === 'From') { bp.appendChild(place(d, '')); bp.appendChild(G.el('div', 'plane', '✈')); }
+        else if (d.label === 'To') bp.appendChild(place(d, 'r'));
+        else {
+          var row = G.el('div', 'row'), a = G.el('span', '', d.label + ' '), b = G.el('span');
+          a.appendChild(G.el('b', '', d.text));
+          String(d.value).split(' → ').forEach(function (t, i) { if (i) b.appendChild(document.createTextNode(' → ')); b.appendChild(G.el('b', '', t)); });
+          row.appendChild(a); row.appendChild(b); bp.appendChild(row);
         }
-        if (s.total) {
-          render(s, s.error === 'full' ? 'Sorry, those spots have just gone. Here’s what’s left.' : s.error === 'level' ? 'Please choose a ski level for everyone coming.' : null);
-        } else {
-          fail('Something went wrong', 'Your RSVP couldn’t be saved. Please try again, or message Justin.');
-        }
-      })
-      .catch(function () {
-        button.disabled = false; button.textContent = form.id === 'rsvp-form' ? 'Send RSVP' : 'Join the waitlist';
-        fail('Something went wrong', 'Your RSVP couldn’t be saved. Please try again, or message Justin.');
       });
+      legs.appendChild(bp);
+    });
+    card.appendChild(legs);
+    return card;
+  }
+  function stay(r) {
+    var g = G.groups(G.rows(r, 'stay'))[0];
+    if (!g) return null;
+    var card = G.el('div', 'card stay');
+    card.appendChild(cardTitle(g.head ? g.head.label : 'Where we’re staying'));
+    var photo = G.el('div', 'stay-photo'), img = G.el('img');
+    img.src = '/events/morzine2027/img/chalet.jpg'; img.loading = 'lazy';
+    img.alt = 'The chalet’s open-plan living room, with a long dining table, wooden beams, and a wood-burning stove';
+    photo.appendChild(img); card.appendChild(photo);
+    var body = G.el('div', 'stay-body');
+    if (g.head && g.head.text) body.appendChild(G.el('p', 'stay-name', g.head.text));
+    var facts = G.el('div', 'stay-facts');
+    g.items.forEach(function (d) {
+      if (d.value) { var w = G.el('div'); w.appendChild(G.el('span', 'label', d.label)); w.appendChild(G.el('b', '', d.value)); facts.appendChild(w); }
+    });
+    if (facts.children.length) body.appendChild(facts);
+    g.items.forEach(function (d) {
+      if (d.value) return;
+      if (G.safeUrl(d.url)) body.appendChild(G.external(G.el('a', 'link', d.text + ' ↗'), d.url));
+      else if (d.label === 'Features') {
+        var chips = G.el('div', 'chips');
+        d.text.split(/,\s*/).forEach(function (t) { chips.appendChild(G.el('span', '', t)); });
+        body.appendChild(chips);
+      } else body.appendChild(G.text(G.el('p', 'beds'), d.text));
+    });
+    card.appendChild(body);
+    return card;
+  }
+  function costs(r) {
+    var g = G.groups(G.rows(r, 'costs'))[0];
+    if (!g) return null;
+    var card = G.el('div', 'card costs');
+    card.appendChild(cardTitle(g.head ? g.head.label : 'Estimated cost per person'));
+    var tot = G.el('div', 'tot');
+    if (g.head) { tot.appendChild(G.el('b', '', g.head.value)); tot.appendChild(G.el('p', '', g.head.text)); }
+    card.appendChild(tot);
+    var ul = G.el('ul', 'items');
+    g.items.forEach(function (d) {
+      var li = G.el('li');
+      li.appendChild(G.el('span', 'n', d.label)); li.appendChild(G.el('span', 'p', d.value)); li.appendChild(G.text(G.el('span', 'd'), d.text));
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    return card;
+  }
+  function renderDetails(r) {
+    var info = G.clear(slot('details'));
+    [flights(r), stay(r), costs(r)].forEach(function (c) { if (c) info.appendChild(c); });
+    showSection('details', info.children.length > 0);
   }
 
-  $('rsvp-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var answer = document.querySelector('input[name=answer]:checked').value;
-    var picked = document.querySelector('input[name=level]:checked'), plusPicked = document.querySelector('input[name=plevel]:checked');
-    if (answer !== 'no' && (!picked || (answer === 'plus' && !plusPicked))) {
-      $('level-hint').textContent = !picked ? 'Please choose your ski level.' : 'Please choose your plus one’s ski level.';
-      $('level-hint').hidden = false;
-      (!picked ? $('l-beg') : $('p-beg')).focus();
+  // ---- Itinerary ----
+  function renderItinerary(r) {
+    var days = G.clear(slot('itinerary'));
+    G.groups(G.rows(r, 'itinerary')).forEach(function (g, i) {
+      var h = g.head || {}, day = G.el('div', 'day'), photo = G.el('div', 'photo');
+      if (PHOTOS[i]) { var img = G.el('img'); img.src = '/events/morzine2027/img/' + PHOTOS[i][0]; img.alt = PHOTOS[i][1]; img.loading = 'lazy'; photo.appendChild(img); }
+      if (h.label) photo.appendChild(G.el('span', 'tag', h.label));
+      day.appendChild(photo);
+      var text = G.el('div'), m = /-(\d{2})$/.exec(g.group);
+      if (m) text.appendChild(G.el('div', 'dnum', String(+m[1])));
+      if (h.value) text.appendChild(G.el('div', 'dname', h.value));
+      if (h.text) text.appendChild(G.el('h3', '', h.text));
+      var ul = G.el('ul');
+      g.items.forEach(function (d) { ul.appendChild(G.text(G.el('li'), d.text)); });
+      text.appendChild(ul);
+      day.appendChild(text);
+      days.appendChild(day);
+    });
+    showSection('itinerary', days.children.length > 0);
+  }
+
+  // ---- Resources ----
+  var SVG = 'http://www.w3.org/2000/svg';
+  function mapIcon() {
+    var span = G.el('span', 'res-icon'), svg = document.createElementNS(SVG, 'svg'), path = document.createElementNS(SVG, 'path');
+    span.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    path.setAttribute('d', 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14');
+    svg.appendChild(path); span.appendChild(svg);
+    return span;
+  }
+  function renderResources(r) {
+    var list = G.rows(r, 'resources');
+    if (!list.length) return;
+    var res = G.clear(slot('resources'));
+    list.forEach(function (d) {
+      var url = G.safeUrl(d.url), a = url ? G.external(G.el('a', 'card res-item'), url) : G.el('div', 'card res-item');
+      a.appendChild(mapIcon());
+      var t = G.el('span', 'res-text');
+      t.appendChild(G.el('b', '', d.label));
+      if (d.value) t.appendChild(G.el('span', '', d.value));
+      a.appendChild(t);
+      a.appendChild(G.el('span', 'res-tag', (d.text || 'Link') + (url ? ' ↗' : '')));
+      res.appendChild(a);
+    });
+  }
+
+  // ---- RSVP section ----
+  function cta(text) { document.querySelectorAll('[data-cta]').forEach(function (a) { a.hidden = !text; a.textContent = text; }); }
+  function renderRsvp(r) {
+    var who = slot('who'), box = slot('guest'), info = document.querySelector('.rsvp-info');
+    var title = document.querySelector('[data-rsvp-title]');
+
+    // Not signed in, or opened someone's personal invite link: sign in (the panel claims the invite first).
+    if (!r.viewer || G.invite()) {
+      info.hidden = true; G.clear(who);
+      showSection('rsvp', true);
+      title.textContent = 'Are you in?';
+      cta(r.viewer ? 'RSVP now →' : 'Sign in →');
+      if (box.dataset.mode === 'signin') return;
+      box.dataset.mode = 'signin';
+      G.signin(box, {
+        title: 'Sign in to RSVP',
+        intro: 'Open the personal link Justin sent you for the full trip details and to RSVP, or sign in with your email if you’ve signed in before.',
+        onDone: function () { box.dataset.mode = ''; load(); },
+        onUnavailable: unavailable
+      });
       return;
     }
-    send(this, answer, answer === 'no' ? '' : picked.value, answer === 'plus' ? plusPicked.value : '', $('notes').value);
-  });
-  $('waitlist-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    send(this, document.querySelector('input[name=wait]:checked').value, '', '', $('wnotes').value);
-  });
+    box.dataset.mode = '';
+    // Signed in but not invited: no RSVP section.
+    if (!r.viewer.invited) { showSection('rsvp', false); cta(''); return; }
 
+    showSection('rsvp', true);
+    info.hidden = false;
+    var me = r.rsvp, going = me && me.response === 'yes', full = r.spots && r.spots.full;
+    title.textContent = full && !going ? 'Join the waitlist' : 'Are you in?';
+    cta(going ? 'You’re in ✓' : full ? 'Join the waitlist →' : 'RSVP now →');
+
+    var intro = G.row(r, 'rsvp', 'Intro'), finalRow = G.row(r, 'rsvp', 'Yes is final');
+    G.text(slot('rsvp-intro'), intro ? intro.text : ''); slot('rsvp-intro').hidden = !intro;
+    var dl = G.clear(slot('deadlines'));
+    G.rows(r, 'rsvp').filter(function (d) { return d.value; }).forEach(function (d) {
+      var w = G.el('div'); w.appendChild(G.el('span', '', d.label)); w.appendChild(G.el('b', '', d.value)); dl.appendChild(w);
+    });
+    dl.hidden = !dl.children.length;
+    renderLevels(r);
+    slot('going').hidden = !(r.going && G.going(slot('going-list'), r.going));
+
+    G.whoami(who, r.viewer.name, load);
+    G.rsvp(box, r, {
+      finalNote: finalRow && finalRow.text,
+      goingTitle: function (name) { return 'Can’t wait to see you in Morzine, ' + name + '!'; },
+      goingNote: 'I’ll be in touch about flights.',
+      onSaved: load, onSignedOut: load
+    });
+  }
+
+  function render(r) {
+    renderHeader(r);
+    renderSpots(r.spots);
+    renderDetails(r);
+    renderItinerary(r);
+    renderResources(r);
+    renderRsvp(r);
+  }
+
+  // ---- Loading: the saved copy first, then always the latest ----
+  function unavailable() {
+    var box = slot('guest');
+    box.dataset.mode = '';
+    G.clear(slot('who'));
+    G.notice(box, G.UNAVAILABLE.title, G.UNAVAILABLE.text);
+    cta('RSVP now →');
+  }
+  function load() {
+    G.call('event', { id: ID, key: G.key() }).then(function (r) {
+      if (!r.ok && r.error === 'signed_out') return load();
+      if (!r.ok) throw new Error(r.error);
+      if (G.key() && !r.viewer) G.forget(); // the browser key has expired
+      if (G.key()) { try { localStorage.removeItem(OLD); } catch (e) { /* blocked */ } }
+      G.cache('event:' + ID, r);
+      render(r);
+    }).catch(unavailable);
+  }
+  var saved = G.cached('event:' + ID);
+  if (saved) render(saved);
   load();
-
 })();
