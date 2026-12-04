@@ -23,6 +23,11 @@
   }
 
   function key() { return get(KEY); }
+
+  // Sign-in mode, from the script's replies: email sign-in, or personal invite links only (email_signin in Settings).
+  // Until a reply says otherwise, email sign-in is assumed.
+  var emailSignin = true;
+  function mode(r) { if (r && typeof r.email_signin === 'boolean') emailSignin = r.email_signin; return r; }
   function clearCache() {
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(CACHE) === 0) localStorage.removeItem(k); }); } catch (e) { /* blocked */ }
   }
@@ -42,12 +47,12 @@
       .then(function (r) {
         if (!r || typeof r !== 'object' || r.error === 'server_error') throw unavailable();
         if (r.error === 'signed_out') forget();
-        return r;
+        return mode(r);
       }, function (e) { throw e.unavailable ? e : unavailable(); });
   }
 
   // The last reply for a page, shown instantly on the next visit while fresh data loads.
-  function cached(name) { try { return JSON.parse(get(CACHE + name)) || null; } catch (e) { return null; } }
+  function cached(name) { try { return mode(JSON.parse(get(CACHE + name))) || null; } catch (e) { return null; } }
   function cache(name, reply) { try { set(CACHE + name, JSON.stringify(reply)); } catch (e) { /* full or blocked */ } }
 
   // A short description of this browser, shown in the Sheet next to the person's sign-in.
@@ -75,6 +80,7 @@
     plus_one_not_allowed: 'There’s no room for a plus one.',
     no_room_for_plus_one: 'There’s no room for a plus one.',
     yes_is_final: 'A yes is final. Please message Justin to change it.',
+    email_signin_off: 'Please use the personal invite link I sent you.',
     unavailable: 'Something went wrong. Please try again later.'
   };
   function message(code) { return MESSAGES[code] || MESSAGES.unavailable; }
@@ -182,6 +188,19 @@
       return f;
     }
 
+    // Invite links only: there's nothing to type, so just say how to get in.
+    function linkStep(error) {
+      stop();
+      clear(node);
+      var box = el('div', 'g-panel');
+      box.appendChild(el('h3', 'g-title', TITLE.replace(/^Sign in\b/, 'Open your invite link')));
+      box.appendChild(el('p', 'g-intro', 'Tap the personal link I sent you. It signs you in on this device.'));
+      if (error) { var m = el('p', 'g-msg', error); m.setAttribute('role', 'alert'); box.appendChild(m); }
+      node.appendChild(box);
+    }
+    // The first step without a usable invite: email sign-in, or the invite-link message.
+    function start(title, intro, error) { return emailSignin ? emailStep(title, intro, error) : linkStep(error); }
+
     // Step 1: email. `claiming` sends it with the invite code (first visit, no email on record yet).
     function emailStep(title, intro, error, claiming) {
       stop();
@@ -265,17 +284,18 @@
 
     // With an invite code from the link, claim it first.
     var invite = get(INVITE, session);
-    if (!invite) return emailStep();
+    if (!invite) return start();
     notice(node, '', 'Checking your invite…');
     call('claim', { invite: invite, key: key(), browser: browser() }).then(function (r) {
       // The invite link says who it's for, so the page can greet them by name before they sign in.
       if (r.ok && r.name) { set(INVITE_NAME, r.name, session); if (opts.onName) opts.onName(r.name); }
+      if (r.ok && r.key) return signedIn(r); // invite links only: the link itself signs this browser in
       if (r.ok && r.signed_in) return done(r.name);
       if (r.ok && r.sent) return codeStep(r);
       if (r.ok && r.needs_email) return emailStep('Hi ' + r.name, 'Enter your email to see the event details and RSVP. I’ll send you a code to confirm it.', '', true);
       set(INVITE, '', session);
-      if (r.ok && r.claimed) return emailStep('', 'This invite has already been set up. Sign in with your email to continue.');
-      emailStep('', '', r.error === 'not_recognised' ? 'This link doesn’t look right. Please message Justin.' : message(r.error));
+      if (r.ok && r.claimed) return start('', 'This invite has already been set up. Sign in with your email to continue.');
+      start('', '', r.error === 'not_recognised' ? 'This link doesn’t look right. Please message Justin.' : message(r.error));
     }, down);
   }
 
@@ -494,6 +514,7 @@
     configured: !!API,
     call: call, key: key, forget: forget, signout: signout,
     invite: function () { return get(INVITE, session); },
+    emailSignin: function () { return emailSignin; },
     // The first name an invite link in this tab belongs to (from the script), for greetings before sign-in.
     inviteName: function () { return get(INVITE_NAME, session); },
     useInvite: function (code) { set(INVITE, code, session); },

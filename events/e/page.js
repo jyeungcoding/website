@@ -108,8 +108,9 @@
     // Not signed in, or opened someone's personal invite link: the sign-in panel (it claims the invite first).
     if (!r.viewer || G.invite()) {
       showSection('rsvp', false);
-      if (box.dataset.mode === 'signin') return; // already showing (e.g. the saved copy rendered first)
-      box.dataset.mode = 'signin';
+      var m = G.emailSignin() ? 'signin' : 'link'; // redraw if the sign-in mode differs from the saved copy's
+      if (box.dataset.mode === m) return; // already showing (e.g. the saved copy rendered first)
+      box.dataset.mode = m;
       G.signin(box, { title: 'Sign in to see event details and RSVP', intro: 'Use the email you signed in with before, and I’ll send you a code. Invited? Open the personal link I sent you.',
         onDone: function () { box.dataset.mode = ''; load(); }, onName: function () { render(r); }, onUnavailable: function () { G.notice(box, G.UNAVAILABLE.title, G.UNAVAILABLE.text); } });
       return;

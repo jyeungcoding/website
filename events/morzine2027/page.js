@@ -233,8 +233,9 @@
       showSection('rsvp', true);
       title.textContent = 'Are you in?';
       cta('RSVP now →'); // the sign-in panel is in the RSVP section it links to
-      if (box.dataset.mode === 'signin') return;
-      box.dataset.mode = 'signin';
+      var m = G.emailSignin() ? 'signin' : 'link'; // redraw if the sign-in mode differs from the saved copy's
+      if (box.dataset.mode === m) return; // already showing (e.g. the saved copy rendered first)
+      box.dataset.mode = m;
       G.signin(box, {
         title: 'Sign in to see trip details and RSVP',
         intro: 'Open the personal link Justin sent you for the full trip details and to RSVP, or sign in with your email if you’ve signed in before.',

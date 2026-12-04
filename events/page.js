@@ -113,6 +113,7 @@
       return G.whoami(bar, reply.name, load);
     }
     G.clear(bar);
+    if (!G.emailSignin()) { bar.appendChild(G.el('p', 'g-who', 'Invited to something? Open your personal invite link to see it here.')); return; }
     var p = G.el('p', 'g-who', 'Invited to something? ');
     var b = G.el('button', 'g-link', 'Sign in'); b.type = 'button';
     b.addEventListener('click', openPanel);
