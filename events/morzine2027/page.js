@@ -268,7 +268,7 @@
     G.rsvp(box, r, {
       finalNote: finalRow && finalRow.text,
       goingTitle: function (name) { return 'Can’t wait to see you in Morzine, ' + name + '!'; },
-      goingNote: 'I’ll be in touch about flights.',
+      goingNote: 'I’ll be in touch with more details.',
       onSaved: load, onSignedOut: load
     });
   }
