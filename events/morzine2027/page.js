@@ -292,8 +292,10 @@
     cta('RSVP now →');
   }
   function load() {
-    G.call('event', { id: ID, key: G.key() }).then(function (r) {
+    var sent = G.key();
+    G.call('event', { id: ID, key: sent }).then(function (r) {
       if (!r.ok && r.error === 'signed_out') return load();
+      if (G.key() !== sent) return; // signed in or out meanwhile: a newer request is on its way
       if (!r.ok) throw new Error(r.error);
       if (G.key() && !r.viewer) G.forget(); // the browser key has expired
       if (G.key()) { try { localStorage.removeItem(OLD); } catch (e) { /* blocked */ } }

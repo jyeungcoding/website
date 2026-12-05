@@ -113,6 +113,7 @@
       return G.whoami(bar, reply.name, load);
     }
     G.clear(bar);
+    if (G.invite()) { bar.hidden = true; return; } // the invite link is being checked in the panel below
     if (!G.emailSignin()) { bar.appendChild(G.el('p', 'g-who', 'Invited to something? Open your personal invite link to see it here.')); return; }
     var p = G.el('p', 'g-who', 'Invited to something? ');
     var b = G.el('button', 'g-link', 'Sign in'); b.type = 'button';
@@ -142,18 +143,20 @@
     if (!cards.length) { G.clear(grid); grid.removeAttribute('aria-busy'); }
   }
   function load() {
-    var hadKey = !!G.key();
-    G.call('events', { key: G.key() }).then(function (r) {
+    var sent = G.key();
+    G.call('events', { key: sent }).then(function (r) {
+      if (G.key() !== sent) return; // signed in or out meanwhile: a newer request is on its way
       if (!r.ok) throw new Error(r.error);
-      if (hadKey && !r.signed_in) G.forget(); // the browser key has expired
+      if (sent && !r.signed_in) G.forget(); // the browser key has expired
       status.hidden = true;
       G.cache('events', r);
       render(r);
-      if (G.invite() && !r.signed_in) openPanel();
+      if (G.invite() && !r.signed_in && panel.hidden) openPanel();
     }).catch(unavailable);
   }
 
   var saved = G.cached('events');
   if (saved) render(saved);
+  if (G.invite() && !(saved && saved.signed_in)) openPanel(); // check the invite link straight away
   load();
 })();

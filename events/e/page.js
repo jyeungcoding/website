@@ -143,8 +143,10 @@
 
   function load() {
     if (!id) return notFound(['Event not found', 'This link is missing the event’s name.']);
-    G.call('event', { id: id, key: G.key() }).then(function (r) {
+    var sent = G.key();
+    G.call('event', { id: id, key: sent }).then(function (r) {
       if (!r.ok && r.error === 'signed_out') return load();
+      if (G.key() !== sent) return; // signed in or out meanwhile: a newer request is on its way
       if (!r.ok) return notFound(['Event not found', G.message(r.error)]);
       if (G.key() && !r.viewer) G.forget();
       G.cache('event:' + id, r);
