@@ -180,7 +180,8 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [ ] Justin: retire the old RSVP Sheet and its script in his personal account.
 - [x] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py`.
 - [x] Justin: set up the `/hkdec26/` script and send Claude the web app address (set in `hkdec26/page.js`).
-- [ ] Justin: set the `/hkdec26/` deployment's "Who has access" to **Anyone** (it currently refuses visitors), then share the private link in the group chat.
+- [x] Justin: set the `/hkdec26/` deployment to Execute as Me, Who has access Anyone (checked: it now answers visitors).
+- [ ] Justin: share the `/hkdec26/` private link (from the script's `setup` log) in the group chat.
 - [ ] After the HK trip (Jan 2027): ask Justin whether to remove `/hkdec26/`, its Sheet, and its script.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
