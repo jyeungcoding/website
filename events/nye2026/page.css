@@ -13,7 +13,7 @@
 @media (prefers-color-scheme:dark){:root{--ring-inner:var(--navy-text)}}
 
 /* ===== Header: fireworks video behind the pass card ===== */
-.nye-hero{background:var(--navy) url(/events/nye2026/img/hero.jpg) center/cover no-repeat;min-height:calc(92vh - var(--header-h) - 46px)}
+.nye-hero{background:var(--navy) url(/events/nye2026/img/hero.jpg) center/cover no-repeat;min-height:calc(100vh - var(--header-h) - 46px)}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nye-hero::after{z-index:0;background:linear-gradient(180deg,rgb(var(--navy-rgb) / .35) 0%,rgb(var(--navy-rgb) / 0) 30%,rgb(var(--navy-rgb) / .2) 62%,var(--bg) 100%)}
 .nye-hero .hello{position:relative}
@@ -67,7 +67,9 @@
 .rsvp .part-kick{color:var(--gold)}
 
 @media (max-width:900px){
- .nye-hero{min-height:0}
+ .nye-hero{min-height:0;background:var(--navy)}
+ /* Phones and tablets: a squarer clip fills the band above the pass card and fades out at its foot */
+ .hero-video{bottom:auto;height:auto;aspect-ratio:4/3;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
  .ring2{width:112px;height:112px}
  .ring2 .ring-row b{font-size:17px}.ring2 .ring-row span{font-size:7.5px}.ring2 .ring-txt{gap:2px}
  .maps,.info.two{grid-template-columns:1fr}

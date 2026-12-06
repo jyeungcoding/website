@@ -116,7 +116,7 @@
   // Media for each part, matched by the label of the group's first row. Credits are in the footer.
   var MEDIA = {
     Meet: ['video', 'pier.mp4', 'pier.jpg', 'Walking along the waterfront to the pier at Causeway Bay Typhoon Shelter'],
-    Boat: ['img', 'boat.jpg', '', 'Fireworks over Victoria Harbour'],
+    Boat: ['img', 'boat.jpg', '', 'Fireworks over the yachts in Causeway Bay Typhoon Shelter'],
     Transfer: ['img', 'lkf.jpg', '', 'Crowds and police barriers on D’Aguilar Street in Lan Kwai Fong at night'],
     Club: ['img', 'upper.jpg', '', 'D’Aguilar Street at night, by California Tower in Lan Kwai Fong']
   };
