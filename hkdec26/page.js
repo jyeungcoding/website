@@ -226,7 +226,8 @@
     });
     if (mineIndex > 0) body.children[mineIndex - 1].classList.add('above-mine');
     if (!people.length) {
-      var er = el('tr', 'hk-empty'), ec = el('td', '', 'No one yet. Add your name to start.');
+      var er = el('tr', 'hk-empty'), ec = el('td');
+      ec.appendChild(el('span', '', 'No one yet. Add your name to start.'));
       ec.colSpan = SLOTS + 1;
       er.appendChild(ec);
       body.appendChild(er);

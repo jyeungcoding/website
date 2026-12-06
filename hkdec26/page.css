@@ -24,7 +24,9 @@
 .hk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; margin-bottom: 18px; border: 1px solid var(--rule); background: var(--surface); border-radius: 10px; }
 .hk-me { display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; font-size: 14px; color: var(--muted); }
 .hk-me select, .hk-add input { font: 600 15px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 14px; }
-.hk-me select { padding-right: 30px; min-width: 0; max-width: 100%; }
+.hk-select { position: relative; display: inline-block; min-width: 0; max-width: 100%; }
+.hk-me select { appearance: none; -webkit-appearance: none; padding-right: 40px; min-width: 0; max-width: 100%; cursor: pointer; }
+.hk-select::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); pointer-events: none; }
 .hk-add input { font-weight: 500; width: 13em; max-width: 100%; }
 .hk-me select:focus, .hk-add input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .hk-add[hidden], .hk-tools[hidden], .hk-btn[hidden] { display: none; }
@@ -53,7 +55,7 @@
 .hk-d.is-today { color: var(--accent); }
 .hk-d.is-today small { color: var(--accent); font-weight: 600; }
 .hk-star { color: var(--accent); }
-.hk-m { font-size: 10px; font-weight: 500; color: var(--muted); padding: 3px 0; }
+.hk-m { width: var(--hk-cell); min-width: var(--hk-cell); font-size: 10px; font-weight: 500; color: var(--muted); padding: 3px 0; }
 .hk-m abbr { text-decoration: none; cursor: help; }
 .hk-grid .wk { border-right: 2px solid var(--muted); } /* end of each week (Sunday dinner) */
 
@@ -83,7 +85,8 @@
 .hk-t.h4 button { background: color-mix(in srgb, var(--hk-heat) 72%, transparent); }
 .hk-t.h5 button { background: var(--hk-heat); color: var(--navy); }
 
-.hk-empty td { padding: 18px; color: var(--muted); font-size: 14px; text-align: left; }
+.hk-empty td { padding: 0; height: calc(var(--hk-cell) * 1.5); text-align: left; }
+.hk-empty span { position: sticky; left: 0; display: inline-block; padding: 0 16px; color: var(--muted); font-size: 14px; }
 
 /* ===== Below the grid ===== */
 .hk-who { font-size: 15px; color: var(--text); margin: 14px 0 4px; min-height: 1.5em; }

@@ -223,5 +223,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-05: Events pages: opening an invite link on a device that had visited before no longer flashes "open your invite link" or loses the sign-in (a page refresh started before sign-in is now ignored).
 - 2026-12-06: Added `/hkdec26/`, a standalone availability grid for Christmas and New Year in Hong Kong (lunch and dinner, 21 Dec – 10 Jan), with no site bar or links, its own private Sheet and script, and one shared private link. Waiting for Justin to deploy the script.
 - 2026-12-06: `/hkdec26/`: connected to its script, hovering over L or D shows "Lunch" or "Dinner", and the link preview now says "Lunch and dinner availability".
+- 2026-12-06: `/hkdec26/`: tested end to end on the live Sheet (test rows removed); shorter intro ("Tick the lunches and dinners you’re free for (Hong Kong time)."); the grid keeps its column widths when no one has been added; the name menu has its own arrow with more room on the right.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
