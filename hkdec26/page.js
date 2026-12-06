@@ -6,7 +6,7 @@
   'use strict';
 
   // The web app address of the Sheet's Apps Script (public by design; the key protects the data).
-  var API = '';
+  var API = 'https://script.google.com/macros/s/AKfycbxP4o07ZSxmRRB-XomvRJV_0D_gMFMZC02BWW-nz0yMcFcef9lV2bHtng-1RhGFncCQJA/exec';
 
   var KEY_STORE = 'hkdec26-key', ME_STORE = 'hkdec26-me', CACHE = 'hkdec26-cache';
   var START = Date.UTC(2026, 11, 21), DAYS = 21, SLOTS = DAYS * 2;
@@ -184,8 +184,13 @@
       }
       th.appendChild(small);
       r1.appendChild(th);
-      r2.appendChild(el('th', 'hk-m', 'L'));
-      r2.appendChild(el('th', 'hk-m' + (d.sunday ? ' wk' : ''), 'D'));
+      [['L', 'Lunch', ''], ['D', 'Dinner', d.sunday ? ' wk' : '']].forEach(function (m) {
+        var mh = el('th', 'hk-m' + m[2]);
+        var ab = el('abbr', '', m[0]);
+        ab.title = m[1];
+        mh.appendChild(ab);
+        r2.appendChild(mh);
+      });
     });
     head.appendChild(r1);
     head.appendChild(r2);

@@ -69,8 +69,8 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 ### Standalone page `/hkdec26/` (HK Christmas and New Year availability)
 - A temporary page where a group of friends tick the lunches and dinners they're free for in Hong Kong, 21 Dec 2026 – 10 Jan 2027 (Hong Kong time). Justin's choice: **no site bar, nothing links to it, and it links to nothing**. It still carries `noindex, nofollow`, `no-referrer`, the standard footer, link-preview tags with its own banner (`hkdec26/og.jpg`), and loads `styles.css` and `script.js` for tokens and the footer year.
 - **Separate from the events platform:** its own private Google Sheet and Apps Script, in their own Drive folder (details in the architecture document's HK Dec 26 section). No guest list or sign-in: everyone uses **one shared private link** with a key (`?k=`), which the page saves in the browser and removes from the address bar. The key is never written in the repo. Anyone with the link can add themselves and edit any row.
-- `hkdec26/page.js` holds its own `API` constant (empty until Justin deploys the script; the page then shows "Temporarily unavailable"). `tools/check_events.py` allows the script address there as well as in `events/guest.js`.
-- **Design:** option A from the drafts, a grid of people × meals (L and D under each date) that scrolls sideways on every screen with names pinned on the left. Ticks are navy rounded squares (gold in dark mode); the row being edited has light brass shading with one brass border round the whole row; a Free row counts each meal, shaded gold, and tapping a count lists who's free. ★ marks public holidays; today is highlighted.
+- `hkdec26/page.js` holds its own `API` constant, the script's web app address (public by design; the key protects the data). If the script can't be reached, the page shows "Temporarily unavailable". `tools/check_events.py` allows the script address there as well as in `events/guest.js`.
+- **Design:** option A from the drafts, a grid of people × meals (L and D under each date) that scrolls sideways on every screen with names pinned on the left. Ticks are navy rounded squares (gold in dark mode); the row being edited has light brass shading with one brass border round the whole row; a Free row counts each meal, shaded gold, and tapping a count lists who's free. ★ marks public holidays; today is highlighted. Hovering over L or D shows "Lunch" or "Dinner". The link preview reads "Lunch and dinner availability".
 - Its own styles and script are `hkdec26/page.css` and `hkdec26/page.js`, each with its own `?v=` tag. Test it by stubbing the script in Playwright with made-up names (swap the `API` line as the file loads).
 - When the trip is over, delete `hkdec26/` and its exception in `tools/check_events.py` (ask Justin first).
 
@@ -179,7 +179,8 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [x] Justin: copy across any RSVPs made on the old trip page after 3 Dec 2026, 14:45 (done: up to date).
 - [ ] Justin: retire the old RSVP Sheet and its script in his personal account.
 - [x] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py`.
-- [ ] Justin: set up the `/hkdec26/` script (paste, run `setup`, deploy as a web app; steps in the architecture document) and send Claude the web app address; Claude then sets `API` in `hkdec26/page.js`. Share the private link in the group chat.
+- [x] Justin: set up the `/hkdec26/` script and send Claude the web app address (set in `hkdec26/page.js`).
+- [ ] Justin: set the `/hkdec26/` deployment's "Who has access" to **Anyone** (it currently refuses visitors), then share the private link in the group chat.
 - [ ] After the HK trip (Jan 2027): ask Justin whether to remove `/hkdec26/`, its Sheet, and its script.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
@@ -220,5 +221,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-04: Invite links only: email sign-in is switched off (a setting in the Sheet), and opening a personal invite link signs that device in, on as many devices as needed. Without the link, events pages ask visitors to open it. The email sign-in code stays, so it can be switched back on.
 - 2026-12-05: Events pages: opening an invite link on a device that had visited before no longer flashes "open your invite link" or loses the sign-in (a page refresh started before sign-in is now ignored).
 - 2026-12-06: Added `/hkdec26/`, a standalone availability grid for Christmas and New Year in Hong Kong (lunch and dinner, 21 Dec – 10 Jan), with no site bar or links, its own private Sheet and script, and one shared private link. Waiting for Justin to deploy the script.
+- 2026-12-06: `/hkdec26/`: connected to its script, hovering over L or D shows "Lunch" or "Dinner", and the link preview now says "Lunch and dinner availability".
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

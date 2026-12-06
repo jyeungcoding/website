@@ -54,6 +54,7 @@
 .hk-d.is-today small { color: var(--accent); font-weight: 600; }
 .hk-star { color: var(--accent); }
 .hk-m { font-size: 10px; font-weight: 500; color: var(--muted); padding: 3px 0; }
+.hk-m abbr { text-decoration: none; cursor: help; }
 .hk-grid .wk { border-right: 2px solid var(--muted); } /* end of each week (Sunday dinner) */
 
 .hk-c { width: var(--hk-cell); min-width: var(--hk-cell); height: var(--hk-cell); }
