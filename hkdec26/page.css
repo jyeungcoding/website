@@ -64,7 +64,6 @@
 .hk-c button:hover { background-color: var(--accent-soft); }
 .hk-c button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .hk-c.on button, .hk-c.on button:hover { background-color: var(--hk-free); }
-.hk-c.locked button, .hk-c.locked button:hover { background-color: var(--rule); opacity: .5; cursor: not-allowed; }
 
 /* The row being edited: light brass shading with one border around the whole row. */
 .hk-grid tr.mine > * { background: var(--accent-soft); border-top: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent); }

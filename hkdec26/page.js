@@ -1,4 +1,6 @@
-// /hkdec26/: who's free for lunch and dinner, 14 Dec 2026 – 10 Jan 2027 (Hong Kong time).
+// /hkdec26/: who's free for lunch and dinner in Hong Kong (Hong Kong time).
+// The dates and public holidays come from the Sheet's Settings tab (through the script), so changing
+// them needs no change here.
 // Everyone in the group opens the same private link (?k=KEY). The key is kept in this browser and
 // removed from the address bar; the script checks it on every call. Names and ticks live in a
 // private Google Sheet, never in this repo.
@@ -9,11 +11,10 @@
   var API = 'https://script.google.com/macros/s/AKfycbxP4o07ZSxmRRB-XomvRJV_0D_gMFMZC02BWW-nz0yMcFcef9lV2bHtng-1RhGFncCQJA/exec';
 
   var KEY_STORE = 'hkdec26-key', ME_STORE = 'hkdec26-me', CACHE = 'hkdec26-cache';
-  var START = Date.UTC(2026, 11, 14), DAYS = 28, SLOTS = DAYS * 2;
-  // Version 1 of the script started on 21 Dec (42 slots). Until version 2 is deployed, the first week
-  // (14 slots) is shown greyed out and the rest is sent with the old numbering.
-  var LEGACY_OFFSET = 14;
-  var HOLIDAYS = { '2026-12-25': 'Christmas Day', '2026-12-26': 'Boxing Day', '2027-01-01': 'New Year’s Day' };
+  // Only for older versions of the script, which send no dates: their fixed ranges end on 10 Jan
+  // (version 1 starts on 21 Dec, version 2 on 14 Dec) and they send no holidays.
+  var OLD_END = '2027-01-10';
+  var OLD_HOLIDAYS = { '2026-12-25': 'Christmas Day', '2026-12-26': 'Boxing Day', '2027-01-01': 'New Year’s Day' };
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var POLL = 15000;
@@ -23,18 +24,26 @@
     message: $('hk-message'), app: $('hk-app'), me: $('hk-me'), grid: $('hk-grid'), scroll: $('hk-scroll'),
     who: $('hk-who'), status: $('hk-status'), addOpen: $('hk-add-open'), add: $('hk-add'),
     addName: $('hk-add-name'), addCancel: $('hk-add-cancel'), tools: $('hk-tools'),
-    rename: $('hk-rename'), remove: $('hk-remove')
+    rename: $('hk-rename'), remove: $('hk-remove'), kicker: $('hk-kicker')
   };
 
   function store(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* blocked */ } }
   function read(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 
-  // ---- Dates ----
-  var days = [];
-  for (var i = 0; i < DAYS; i++) {
-    var d = new Date(START + i * 864e5);
-    var iso = d.toISOString().slice(0, 10);
-    days.push({ iso: iso, day: d.getUTCDate(), wd: WD[d.getUTCDay()], mon: MON[d.getUTCMonth()], sunday: d.getUTCDay() === 0, holiday: HOLIDAYS[iso] || '' });
+  // ---- Dates (set by each reply) ----
+  var days = [], SLOTS = 0;
+  function toTime(iso) { var p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function setRange(start, end, holidays) {
+    days = [];
+    for (var t = toTime(start); t <= toTime(end) && days.length < 120; t += 864e5) {
+      var d = new Date(t), iso = d.toISOString().slice(0, 10);
+      days.push({ iso: iso, day: d.getUTCDate(), wd: WD[d.getUTCDay()], mon: MON[d.getUTCMonth()], sunday: d.getUTCDay() === 0, holiday: (holidays || {})[iso] || '' });
+    }
+    SLOTS = days.length * 2;
+    if (days.length && els.kicker) {
+      var a = days[0], b = days[days.length - 1];
+      els.kicker.textContent = 'Hong Kong · ' + a.day + ' ' + a.mon + ' – ' + b.day + ' ' + b.mon;
+    }
   }
   function slotLabel(s) { var d = days[s >> 1]; return d.wd + ' ' + d.day + ' ' + d.mon + ' ' + (s % 2 ? 'dinner' : 'lunch'); }
   var todayHK = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); // Hong Kong is UTC+8 all year
@@ -55,7 +64,7 @@
   var shownSlot = -1;      // the Free cell whose names are listed under the grid
   var pending = 0;         // writes still on their way: replies to older reads are ignored meanwhile
   var version = 0;         // bumps on every local change
-  var legacy = false;      // true while the script is still version 1
+  var current = false;     // true when the script sends its dates (version 3 and later)
 
   function message(text) {
     els.message.textContent = text;
@@ -70,7 +79,8 @@
   // ---- Talking to the script ----
   function call(action, data) {
     if (!API) return Promise.reject(new Error('unavailable'));
-    var body = { action: action, k: key, v: 2 };
+    // api: 3 asks for the dates from Settings; v: 2 keeps an older version 2 script on 14 Dec.
+    var body = { action: action, k: key, v: 2, api: 3 };
     Object.keys(data || {}).forEach(function (k) { body[k] = data[k]; });
     // Plain text, so the browser doesn't send a CORS preflight, which Apps Script can't answer.
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
@@ -87,14 +97,22 @@
       });
   }
 
-  // Takes a reply ({version, people}) and draws it. Version 1 replies start on 21 Dec, so pad them.
+  // Takes a reply and draws it. Current replies carry start, end, and holidays; older ones carry only
+  // people, whose slots run from a fixed start to 10 Jan (42 slots from 21 Dec, or 56 from 14 Dec).
   function accept(r) {
     if (!r || !Array.isArray(r.people)) return;
-    legacy = r.version !== 2;
-    var pad = legacy ? new Array(LEGACY_OFFSET + 1).join('0') : '';
-    people = r.people.filter(function (p) { return p && typeof p.name === 'string' && typeof p.slots === 'string'; })
-      .map(function (p) { return { name: p.name, slots: (pad + p.slots + new Array(SLOTS + 1).join('0')).slice(0, SLOTS) }; });
-    store(CACHE, JSON.stringify({ version: r.version, people: r.people }));
+    var list = r.people.filter(function (p) { return p && typeof p.name === 'string' && typeof p.slots === 'string'; });
+    current = typeof r.start === 'string' && typeof r.end === 'string';
+    if (current) {
+      setRange(r.start, r.end, r.holidays);
+    } else {
+      var n = list.length ? list[0].slots.length : (r.version === 2 ? 56 : 42);
+      setRange(new Date(toTime(OLD_END) - (n / 2 - 1) * 864e5).toISOString().slice(0, 10), OLD_END, OLD_HOLIDAYS);
+    }
+    var blank = new Array(SLOTS + 1).join('0');
+    people = list.map(function (p) { return { name: p.name, slots: (p.slots + blank).slice(0, SLOTS) }; });
+    if (shownSlot >= SLOTS) shownSlot = -1;
+    store(CACHE, JSON.stringify(r));
     render();
   }
 
@@ -220,11 +238,9 @@
       tr.appendChild(nameCell);
       for (var s = 0; s < SLOTS; s++) {
         var on = p.slots.charAt(s) === '1';
-        var locked = legacy && s < LEGACY_OFFSET;
-        var td = el('td', 'hk-c' + (on ? ' on' : '') + (locked ? ' locked' : '') + (s % 2 && days[s >> 1].sunday ? ' wk' : ''));
+        var td = el('td', 'hk-c' + (on ? ' on' : '') + (s % 2 && days[s >> 1].sunday ? ' wk' : ''));
         var b = el('button');
         b.type = 'button';
-        if (locked) { b.disabled = true; b.title = 'Opens shortly'; }
         b.dataset.name = p.name;
         b.dataset.slot = s;
         b.setAttribute('aria-label', p.name + ', ' + slotLabel(s) + (on ? ': free' : ': not free'));
@@ -297,11 +313,11 @@
       return;
     }
     var p = person(name), slot = Number(b.dataset.slot);
-    if (legacy && slot < LEGACY_OFFSET) return;
     var on = p.slots.charAt(slot) !== '1';
     p.slots = p.slots.slice(0, slot) + (on ? '1' : '0') + p.slots.slice(slot + 1);
     render();
-    save('set', { name: name, slot: legacy ? slot - LEGACY_OFFSET : slot, on: on }, 'Couldn’t save that tick.');
+    var where = current ? { date: days[slot >> 1].iso, meal: slot % 2 ? 'dinner' : 'lunch' } : { slot: slot };
+    save('set', Object.assign({ name: name, on: on }, where), 'Couldn’t save that tick.');
   });
 
   els.me.addEventListener('change', function () { setMe(els.me.value); status(''); });
