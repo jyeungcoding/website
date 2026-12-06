@@ -1,77 +1,20 @@
 /* =========================================================
    Morzine 2027 trip page: styles unique to this page.
-   Shared tokens (colours, fonts) and base styles come from /styles.css.
+   The shared trip-page design is in /events/trip.css (loaded first); this file adds the header photo,
+   the flight and stay cards, and the ski-level bar.
    ========================================================= */
 
-/* ===== Page tokens: colours used only on this page ===== */
+/* ===== Page tokens ===== */
 :root{
-  --navy-rgb:15 30 61;          /* var(--navy) as RGB, for translucent overlays */
-  --on-navy:#fff;               /* text on navy and on the photo */
-  --navy-text:#dfe5f0;          /* body text on navy */
-  --navy-soft:#c9d0dc;          /* secondary text on navy */
-  --navy-label:#aab4c6;         /* small labels on navy */
-  --navy-hint:#8f9bb3;          /* hints on navy */
-  --navy-warn:#f3c98b;          /* form prompts on navy */
-  --navy-line:#2a4478;          /* borders on navy */
-  --navy-field:#13254a;         /* inputs on navy */
-  --navy-raised:#1c3160;        /* raised panels on navy */
-  --navy-mid:#1d3360;           /* photo placeholder */
   --lv-beginner:#f3e4bd;        /* ski-level bar: three shades of the gold */
   --lv-intermediate:var(--gold);
   --lv-advanced:#9a7432;
 }
 
-/* ===== Components ===== */
-/* ===== Base: adjustments to the shared base for this page ===== */
-body{line-height:1.6}
-h2{padding:0;border:0;position:static;letter-spacing:normal}
-h2::after{content:none}
-section+section{margin-top:0}
-.label{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+/* ===== Header photo ===== */
+.hero{background:var(--navy) url(/events/morzine2027/img/hero.jpg) center 40%/cover no-repeat}
 
-/* Hero */
-.hero{position:relative;min-height:calc(86vh - var(--header-h) - 46px);display:flex;align-items:flex-end;padding-top:clamp(40px,7vh,64px);background:var(--navy) url(/events/morzine2027/img/hero.jpg) center 40%/cover no-repeat}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(var(--navy-rgb) / .55) 0%,rgb(var(--navy-rgb) / .05) 35%,rgb(var(--navy-rgb) / .15) 60%,var(--bg) 100%)}
-.hero-inner{position:relative;z-index:1;width:100%;max-width:1120px;margin:0 auto;padding:0 24px}
-.hello{display:inline-block;color:var(--on-navy);font:400 clamp(18px,2.2vw,24px)/1.3 var(--serif);font-style:italic;margin:0 0 14px;padding:8px 16px;border-radius:999px;background:rgb(var(--navy-rgb) / .72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-
-/* Ski-pass card */
-.pass{display:grid;grid-template-columns:1fr 280px;background:var(--surface);border-radius:16px;box-shadow:0 30px 60px -30px rgb(var(--navy-rgb) / .5);overflow:hidden;margin-bottom:-60px}
-.pass-main{padding:34px 38px;position:relative}
-.pass-main::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--accent)}
-.pass-head{display:flex;justify-content:space-between;align-items:center;gap:20px}
-.pass-kicker{display:block;font:600 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
-.ring{position:relative;width:140px;height:140px;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:9}
-.ring .track{stroke:var(--accent-soft)}
-.ring .fill{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
-.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.ring-txt b{font:600 46px/1 var(--serif);color:var(--ink)}
-.ring-txt span{font:500 10px/1.25 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:5px}
-h1{font:600 clamp(44px,7vw,80px)/1 var(--serif);letter-spacing:-.02em;color:var(--ink);margin:16px 0 0}
-h1 em{font-weight:400;color:var(--accent)}
-.sub{font-size:17px;max-width:46ch;margin:14px 0 0}
-.pass-facts{display:grid;grid-template-columns:repeat(4,auto);gap:20px;margin-top:26px;padding-top:20px;border-top:1px dashed var(--rule)}
-.pass-facts b{display:block;font:500 20px/1.2 var(--mono);color:var(--ink);margin-top:6px}
-.stub{border-left:2px dashed var(--rule);padding:34px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;position:relative;background:var(--accent-soft)}
-.stub::before,.stub::after{content:"";position:absolute;left:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
-.stub::before{top:-13px}.stub::after{bottom:-13px}
-.count{font:500 72px/1 var(--mono);color:var(--accent);letter-spacing:-.04em;margin-top:8px}
-.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--navy);color:var(--on-navy);text-decoration:none;font:600 15px/1 var(--sans);padding:14px 18px;border-radius:10px;border:0;cursor:pointer}
-@media (prefers-color-scheme:dark){.btn{background:var(--gold);color:var(--navy)}}
-
-
-main{max-width:1120px;margin:0 auto;padding:110px 24px 40px}
-.sec-head{display:flex;align-items:baseline;gap:16px;margin:0 0 26px}
-h2{font:600 clamp(30px,4vw,40px)/1.1 var(--serif);color:var(--ink);margin:0}
-.sec-head .label{color:var(--accent)}
-section{padding:40px 0 56px}
-
-/* Trip details */
-.info{display:grid;grid-template-columns:1fr;gap:18px}
-.card{border-radius:14px;padding:0;overflow:hidden}
-.card-title{margin:0;padding:16px 22px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--rule)}
+/* ===== Trip details: flights and stay ===== */
 .legs{display:grid;grid-template-columns:1fr 1fr}.legs .bp{border-bottom:0}.legs .bp+.bp{border-left:1px dashed var(--rule)}
 .stay{display:grid;grid-template-columns:1.15fr 1fr}.stay .card-title{grid-column:1/-1}
 .stay-photo{position:relative;min-height:320px;overflow:hidden}
@@ -91,51 +34,9 @@ section{padding:40px 0 56px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
 .link{display:inline-block;margin-top:16px;font-weight:600;color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor}
-.costs{grid-column:1/-1;display:grid;grid-template-columns:300px 1fr}.costs .card-title{grid-column:1/-1}
-.costs .tot{padding:28px;background:var(--navy);color:var(--on-navy);display:flex;flex-direction:column;justify-content:center;gap:14px}
-.costs .tot b{font:600 72px/1 var(--serif)}
-.costs .tot p{margin:0;font-size:14px;color:var(--navy-soft)}
-.items{list-style:none;margin:0;padding:8px 24px}
-.items li{display:grid;grid-template-columns:150px 70px 1fr;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px dotted var(--rule)}
-.items li:last-child{border-bottom:0}
-.items .n{font-weight:600;color:var(--ink)}
-.items .p{font:500 15px/1 var(--mono);color:var(--ink);text-align:right}
-.items .d{font-size:14px}
 
-/* Itinerary */
-.days{position:relative}
-.days::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--rule)}
-.day{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding:28px 0;position:relative}
-.day::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--bg)}
-.day:nth-child(even) .photo{order:2}
-.photo{border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--navy-mid);position:relative}
-.photo img{width:100%;height:100%;object-fit:cover}
-.tag{position:absolute;left:14px;top:14px;background:rgb(var(--navy-rgb) / .85);color:var(--on-navy);font:500 11px/1 var(--mono);letter-spacing:.12em;padding:7px 10px;border-radius:6px;text-transform:uppercase}
-.dnum{font:600 72px/1 var(--serif);color:var(--accent)}
-.dname{font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:8px 0 14px}
-.day h3{font:600 28px/1.2 var(--serif);color:var(--ink);margin:0 0 10px}
-.day ul{margin:0;padding-left:18px}.day li{margin:4px 0}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.res-item{display:flex;align-items:center;gap:16px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-.res-item:hover{border-color:var(--accent);transform:translateY(-1px)}
-.res-icon{flex:none;width:44px;height:44px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center}
-.res-icon svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
-.res-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.res-text b{font:600 18px/1.25 var(--serif);color:var(--ink)}
-.res-text span{font-size:14px;color:var(--muted)}
-.res-tag{flex:none;font:500 12px/1 var(--mono);letter-spacing:.1em;color:var(--accent)}
-.day li a{color:var(--accent);font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
-
-/* RSVP */
-.rsvp{background:var(--navy);color:var(--navy-text);border-radius:20px;padding:48px;display:grid;grid-template-columns:1fr 1.3fr;gap:48px}
-.rsvp h2{color:var(--on-navy)}.rsvp .label{color:var(--gold)}
-.rsvp p{color:var(--navy-soft)}
-.meter{margin:26px 0 6px;display:flex;gap:6px}
-.meter i{flex:1;height:10px;border-radius:5px;background:var(--navy-line)}
-.meter i.on{background:var(--gold)}
-.places{font:600 22px/1.3 var(--serif);color:var(--on-navy);margin:10px 0 0}
+/* ===== RSVP: ski levels ===== */
 .levels{margin-top:26px;padding-top:22px;border-top:1px solid var(--navy-line)}
-.lv-title{margin:0 0 14px;font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-label)}
 .lv-bar{display:flex;gap:2px;height:8px;border-radius:999px;overflow:hidden;background:var(--navy-raised)}
 .lv-bar i{height:100%;transition:flex-grow .6s ease}
 .lv-key{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -144,58 +45,10 @@ section{padding:40px 0 56px}
 .lv-key span i{width:8px;height:8px;border-radius:2px;flex:none}
 .lv-key b{font:600 28px/1 var(--serif);color:var(--on-navy)}
 .lv-beg{background:var(--lv-beginner)}.lv-int{background:var(--lv-intermediate)}.lv-adv{background:var(--lv-advanced)}
-.deadlines{margin-top:26px;border:1px solid var(--navy-line);border-radius:12px;overflow:hidden}
-.deadlines div{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;font-size:14px;border-top:1px solid var(--navy-line)}
-.deadlines div:first-child{border-top:0}
-.deadlines b{color:var(--on-navy);font-weight:600;white-space:nowrap}
-.rsvp-intro{margin:0 0 4px;font-size:15px}.rsvp-intro b{color:var(--on-navy)}
-/* Sign-in and RSVP form from /events/guest.js, restyled for the navy panel */
-.rsvp .g-panel,.rsvp .g-notice{padding:28px;background:none;border:1px solid var(--gold);border-radius:14px;color:var(--on-navy)}
-.rsvp .g-title{font:600 24px/1.2 var(--serif);color:var(--on-navy)}
-.rsvp .g-notice p{margin:1em 0 0}
-.rsvp .g-form{gap:20px}
-.rsvp .g-field label,.rsvp .g-legend{font:500 12px/1 var(--mono);letter-spacing:.12em;color:var(--navy-label);margin-bottom:10px}
-.rsvp .g-input{font:16px/1.4 var(--sans);padding:12px 14px;border-radius:10px;border:1px solid var(--navy-line);background:var(--navy-field);color:var(--on-navy)}
-.rsvp .g-input::placeholder{color:var(--navy-hint)}
-.rsvp .g-input:focus{border-color:var(--gold)}
-.rsvp .g-seg label{padding:14px 8px;border:1px solid var(--navy-line);border-radius:10px;font-size:16px;color:var(--navy-text);background:var(--navy-field)}
-.rsvp .g-seg label:hover{border-color:var(--gold)}
-.rsvp .g-seg input:checked+label{background:var(--gold);border-color:var(--gold);color:var(--navy)}
-.rsvp .g-seg input:focus-visible+label{outline-color:var(--gold)}
-.rsvp .g-missing .g-input,.rsvp .g-missing label{border-color:var(--navy-warn)}
-.rsvp .g-hint{margin:-12px 0 0;color:var(--navy-hint)}
-.rsvp .g-msg{color:var(--navy-warn)}
-.rsvp .g-flash{border-radius:10px;background:var(--navy-raised);color:var(--on-navy)}
-.rsvp .g-btn{justify-self:stretch;border-radius:10px;padding:16px}
-.rsvp .g-link{color:var(--gold)}
-.rsvp .g-who{margin:0 0 16px;color:var(--navy-soft)}
-.rsvp .g-who b{color:var(--on-navy)}
-.who-going{margin-top:26px;padding-top:22px;border-top:1px solid var(--navy-line)}
-.rsvp .g-going li{background:var(--navy-raised);color:var(--on-navy)}
-.rsvp .g-going li.g-plus{background:none;box-shadow:inset 0 0 0 1px var(--navy-line);color:var(--navy-text)}
-.sec-head.stacked{display:block}.sec-head.stacked h2{margin-top:10px}
-.ring-txt b.small{font-size:30px}
-.ring-txt span.solo{margin-top:0;font-size:12px;line-height:1.4}
 
 @media (max-width:900px){
- .hero{min-height:0;padding-top:clamp(72px,22vh,200px)}
- .ring{width:92px;height:92px}.ring-txt b{font-size:30px}.ring-txt span{font-size:8px;margin-top:3px}.ring-txt span.solo{font-size:9px;margin-top:0}
- .pass{grid-template-columns:1fr}.stub{border-left:0;border-top:2px dashed var(--rule);flex-direction:row;align-items:center;padding:22px 24px}
- .stub::before{left:-13px;top:-14px}.stub::after{left:auto;right:-13px;top:-14px;bottom:auto}
- .count{font-size:52px}.pass-facts{grid-template-columns:1fr 1fr}.pass-main{padding:26px 24px}
- .info,.costs,.legs,.stay{grid-template-columns:1fr}.legs .bp+.bp{border-left:0;border-top:1px dashed var(--rule)}.stay-photo{min-height:0;aspect-ratio:16/9}
- .items{padding:6px 20px}.items li{grid-template-columns:1fr auto;gap:4px 12px}.items .d{grid-column:1/-1}
- .days::before{left:7px}.day{grid-template-columns:1fr;gap:18px;padding:22px 0 22px 34px}.day::after{left:7px;top:30px}
- .day:nth-child(even) .photo{order:0}
- .res{grid-template-columns:1fr}
- .rsvp{grid-template-columns:1fr;padding:30px 22px;gap:28px}
- main{padding:100px 16px 30px}.hero-inner{padding:0 16px}
+ .legs,.stay{grid-template-columns:1fr}.legs .bp+.bp{border-left:0;border-top:1px dashed var(--rule)}.stay-photo{min-height:0;aspect-ratio:16/9}
 }
 @media (max-width:480px){.lv-key{grid-template-columns:1fr;gap:10px}.lv-key li{flex-direction:row;align-items:center;justify-content:space-between}.lv-key b{font-size:22px}}
-@media (max-width:400px){.rsvp>div{min-width:0}.iata{font-size:30px}.rsvp .g-seg label{padding:13px 4px;font-size:14px}}
-@media (max-width:360px){.rsvp .g-seg label{font-size:12.5px;padding:12px 2px}}
+@media (max-width:400px){.iata{font-size:30px}}
 @media (max-width:340px){.stay-facts{grid-template-columns:1fr 1fr}}
-
-/* ===== Utilities ===== */
-/* Last, so it wins over components that set display (e.g. .seg). */
-[hidden]{display:none}

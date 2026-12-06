@@ -1,7 +1,7 @@
 /* =========================================================
    New Year's Eve 2026 page: styles unique to this page.
-   The page shares the trip-page design of /events/morzine2027/page.css (loaded first), which it
-   adjusts here: the video header, the double spots ring, video and maps in the itinerary,
+   The shared trip-page design is in /events/trip.css (loaded first); this file adds
+   and adjusts: the video header, the double spots ring, video and maps in the itinerary,
    the maps cards, the dress code, and two RSVP forms in the navy panel.
    ========================================================= */
 
