@@ -196,7 +196,8 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [ ] Justin: paste version 3 of `hkdec26-apps-script.gs` into the HK Sheet's Apps Script and deploy it as a new version of the same deployment (until then `/hkdec26/` shows 21 Dec – 10 Jan).
 - [ ] Justin: share the `/hkdec26/` private link (from the script's `setup` log) in the group chat.
 - [ ] After the HK trip (Jan 2027): ask Justin whether to remove `/hkdec26/`, its Sheet, and its script.
-- [ ] Justin: invite NYE guests in the Sheet (to the boat, the club, or both; tick plus ones per event), and set the club's status to open when its RSVPs open (and update the boat's RSVP intro, which says club RSVPs open later).
+- [ ] Justin: invite NYE guests in the Sheet (to the boat, the club, or both; tick plus ones per event). The club's RSVPs are open (10 spots) since 6 Dec 2026.
+- [ ] Justin: once the club's final cost and capacity are known, ask Claude to update the cost, the club bullet, and the RSVP intro (they say "final cost and capacity to follow") and the club's capacity in the Sheet.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
@@ -249,5 +250,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-06: `/events/`: NYE description is now "Celebrate the new year in Hong Kong." (in the Sheet), and thumbnails carry a version tag so changed images show straight away.
 - 2026-12-06: NYE: kicker "Party · Hong Kong"; smaller text in the spots ring; a midnight Fireworks box in the night's timeline; a still of the pier in the first box; and the night and day walk videos moved to Getting there.
 - 2026-12-06: NYE: the night's text reworked (Boarding, Party, Countdown, Transit, and Club till sunrise; links to Upper's Instagram), new photos for the pier steps, Lan Kwai Fong, and Upper, directions (nearest MTR exits) under each map, "Pier location" with the night video fixed (it had shown the day clip), a shorter dress code, the club's estimate as the only cost, and equal-height cards in Good to know.
+- 2026-12-06: NYE (in the Sheet): club RSVPs open with 10 spots; "final cost and capacity to follow" on the club's cost, bullet, and RSVP intro; the pier directions add the footbridge from Victoria Park; Upper's nearest exit is Central D1.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
