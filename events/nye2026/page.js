@@ -96,7 +96,7 @@
   function renderHeader(boat, club) {
     var kicker = G.row(boat, 'header', 'Kicker'), greeting = G.row(boat, 'header', 'Greeting'), intro = G.row(boat, 'header', 'Intro');
     if (kicker) slot('kicker').textContent = kicker.text;
-    var hello = greeting ? greeting.text : 'Hi, you’re invited to watch the NYE fireworks.', name = nameFor(boat, club);
+    var hello = greeting ? greeting.text : 'Hi, you’re invited to celebrate NYE.', name = nameFor(boat, club);
     if (name) hello = hello.replace(/^Hi\b/, 'Hi ' + name);
     slot('greeting').textContent = hello;
     if (intro) G.text(slot('intro'), intro.text);
