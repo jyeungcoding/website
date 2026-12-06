@@ -67,11 +67,12 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - **Never delete or edit `CNAME`.** Keep `.nojekyll`.
 
 ### Standalone page `/hkdec26/` (HK Christmas and New Year availability)
-- A temporary page where a group of friends tick the lunches and dinners they're free for in Hong Kong, 21 Dec 2026 – 10 Jan 2027 (Hong Kong time). Justin's choice: **no site bar, nothing links to it, and it links to nothing**. It still carries `noindex, nofollow`, `no-referrer`, the standard footer, link-preview tags with its own banner (`hkdec26/og.jpg`), and loads `styles.css` and `script.js` for tokens and the footer year.
+- A temporary page where a group of friends tick the lunches and dinners they're free for in Hong Kong, 14 Dec 2026 – 10 Jan 2027 (Hong Kong time). Justin's choice: **no site bar, nothing links to it, and it links to nothing**. It still carries `noindex, nofollow`, `no-referrer`, the standard footer, link-preview tags with its own banner (`hkdec26/og.jpg`), and loads `styles.css` and `script.js` for tokens and the footer year.
 - **Separate from the events platform:** its own private Google Sheet and Apps Script, in their own Drive folder (details in the architecture document's HK Dec 26 section). No guest list or sign-in: everyone uses **one shared private link** with a key (`?k=`), which the page saves in the browser and removes from the address bar. The key is never written in the repo. Anyone with the link can add themselves and edit any row.
 - `hkdec26/page.js` holds its own `API` constant, the script's web app address (public by design; the key protects the data). If the script can't be reached, the page shows "Temporarily unavailable". `tools/check_events.py` allows the script address there as well as in `events/guest.js`.
 - **Design:** option A from the drafts, a grid of people × meals (L and D under each date) that scrolls sideways on every screen with names pinned on the left. Ticks are navy rounded squares (gold in dark mode); the row being edited has light brass shading with one brass border round the whole row; a Free row counts each meal, shaded gold, and tapping a count lists who's free. ★ marks public holidays; today is highlighted. Hovering over L or D shows "Lunch" or "Dinner". The link preview reads "Lunch and dinner availability".
 - Its own styles and script are `hkdec26/page.css` and `hkdec26/page.js`, each with its own `?v=` tag. Test it by stubbing the script in Playwright with made-up names (swap the `API` line as the file loads).
+- **Script versions:** version 2 of the script starts on 14 Dec (56 meals) and adds missing meal columns to the Sheet by itself, in date order. The page sends `v: 2`; a reply without `version: 2` means the old script (from 21 Dec, 42 meals), so the page pads the first week and greys it out, and sends the old numbering. Older pages still work with version 2.
 - When the trip is over, delete `hkdec26/` and its exception in `tools/check_events.py` (ask Justin first).
 
 ### Adding a sub-page
@@ -181,6 +182,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [x] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py`.
 - [x] Justin: set up the `/hkdec26/` script and send Claude the web app address (set in `hkdec26/page.js`).
 - [x] Justin: set the `/hkdec26/` deployment to Execute as Me, Who has access Anyone (checked: it now answers visitors).
+- [ ] Justin: paste version 2 of `hkdec26-apps-script.gs` into the HK Sheet's Apps Script and deploy it as a new version of the same deployment, so 14–20 Dec opens on `/hkdec26/`.
 - [ ] Justin: share the `/hkdec26/` private link (from the script's `setup` log) in the group chat.
 - [ ] After the HK trip (Jan 2027): ask Justin whether to remove `/hkdec26/`, its Sheet, and its script.
 - [ ] Possible sub-pages: hobbies.
@@ -224,5 +226,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-06: Added `/hkdec26/`, a standalone availability grid for Christmas and New Year in Hong Kong (lunch and dinner, 21 Dec – 10 Jan), with no site bar or links, its own private Sheet and script, and one shared private link. Waiting for Justin to deploy the script.
 - 2026-12-06: `/hkdec26/`: connected to its script, hovering over L or D shows "Lunch" or "Dinner", and the link preview now says "Lunch and dinner availability".
 - 2026-12-06: `/hkdec26/`: tested end to end on the live Sheet (test rows removed); shorter intro ("Tick the lunches and dinners you’re free for (Hong Kong time)."); the grid keeps its column widths when no one has been added; the name menu has its own arrow with more room on the right.
+- 2026-12-06: `/hkdec26/` now starts on Mon 14 Dec (banner and preview text updated). The 14–20 Dec squares stay greyed out until version 2 of its script is deployed; existing ticks keep their dates.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

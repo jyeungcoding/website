@@ -1,4 +1,4 @@
-// /hkdec26/: who's free for lunch and dinner, 21 Dec 2026 – 10 Jan 2027 (Hong Kong time).
+// /hkdec26/: who's free for lunch and dinner, 14 Dec 2026 – 10 Jan 2027 (Hong Kong time).
 // Everyone in the group opens the same private link (?k=KEY). The key is kept in this browser and
 // removed from the address bar; the script checks it on every call. Names and ticks live in a
 // private Google Sheet, never in this repo.
@@ -9,7 +9,10 @@
   var API = 'https://script.google.com/macros/s/AKfycbxP4o07ZSxmRRB-XomvRJV_0D_gMFMZC02BWW-nz0yMcFcef9lV2bHtng-1RhGFncCQJA/exec';
 
   var KEY_STORE = 'hkdec26-key', ME_STORE = 'hkdec26-me', CACHE = 'hkdec26-cache';
-  var START = Date.UTC(2026, 11, 21), DAYS = 21, SLOTS = DAYS * 2;
+  var START = Date.UTC(2026, 11, 14), DAYS = 28, SLOTS = DAYS * 2;
+  // Version 1 of the script started on 21 Dec (42 slots). Until version 2 is deployed, the first week
+  // (14 slots) is shown greyed out and the rest is sent with the old numbering.
+  var LEGACY_OFFSET = 14;
   var HOLIDAYS = { '2026-12-25': 'Christmas Day', '2026-12-26': 'Boxing Day', '2027-01-01': 'New Year’s Day' };
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -52,6 +55,7 @@
   var shownSlot = -1;      // the Free cell whose names are listed under the grid
   var pending = 0;         // writes still on their way: replies to older reads are ignored meanwhile
   var version = 0;         // bumps on every local change
+  var legacy = false;      // true while the script is still version 1
 
   function message(text) {
     els.message.textContent = text;
@@ -66,7 +70,7 @@
   // ---- Talking to the script ----
   function call(action, data) {
     if (!API) return Promise.reject(new Error('unavailable'));
-    var body = { action: action, k: key };
+    var body = { action: action, k: key, v: 2 };
     Object.keys(data || {}).forEach(function (k) { body[k] = data[k]; });
     // Plain text, so the browser doesn't send a CORS preflight, which Apps Script can't answer.
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
@@ -83,17 +87,21 @@
       });
   }
 
-  function accept(list) {
-    if (!Array.isArray(list)) return;
-    people = list.filter(function (p) { return p && typeof p.name === 'string' && typeof p.slots === 'string'; });
-    store(CACHE, JSON.stringify(people));
+  // Takes a reply ({version, people}) and draws it. Version 1 replies start on 21 Dec, so pad them.
+  function accept(r) {
+    if (!r || !Array.isArray(r.people)) return;
+    legacy = r.version !== 2;
+    var pad = legacy ? new Array(LEGACY_OFFSET + 1).join('0') : '';
+    people = r.people.filter(function (p) { return p && typeof p.name === 'string' && typeof p.slots === 'string'; })
+      .map(function (p) { return { name: p.name, slots: (pad + p.slots + new Array(SLOTS + 1).join('0')).slice(0, SLOTS) }; });
+    store(CACHE, JSON.stringify({ version: r.version, people: r.people }));
     render();
   }
 
   function load(first) {
     var asked = version;
     return call('get').then(function (r) {
-      if (r.ok && pending === 0 && asked === version) accept(r.people);
+      if (r.ok && pending === 0 && asked === version) accept(r);
       if (first) status('');
     }, function (e) {
       if (e.message === 'bad_key') return;
@@ -108,7 +116,7 @@
     version++;
     return call(action, data).then(function (r) {
       pending--;
-      if (r.ok) { if (pending === 0) accept(r.people); status(''); return true; }
+      if (r.ok) { if (pending === 0) accept(r); status(''); return true; }
       var msgs = {
         name_taken: 'That name is already on the list.',
         bad_name: 'Please enter a name.',
@@ -116,7 +124,7 @@
         no_such_name: 'Someone just removed or renamed that person.'
       };
       status(msgs[r.error] || failText, true);
-      if (r.people && pending === 0) accept(r.people); else if (pending === 0) load();
+      if (r.people && pending === 0) accept(r); else if (pending === 0) load();
       return false;
     }, function (e) {
       pending--;
@@ -212,9 +220,11 @@
       tr.appendChild(nameCell);
       for (var s = 0; s < SLOTS; s++) {
         var on = p.slots.charAt(s) === '1';
-        var td = el('td', 'hk-c' + (on ? ' on' : '') + (s % 2 && days[s >> 1].sunday ? ' wk' : ''));
+        var locked = legacy && s < LEGACY_OFFSET;
+        var td = el('td', 'hk-c' + (on ? ' on' : '') + (locked ? ' locked' : '') + (s % 2 && days[s >> 1].sunday ? ' wk' : ''));
         var b = el('button');
         b.type = 'button';
+        if (locked) { b.disabled = true; b.title = 'Opens shortly'; }
         b.dataset.name = p.name;
         b.dataset.slot = s;
         b.setAttribute('aria-label', p.name + ', ' + slotLabel(s) + (on ? ': free' : ': not free'));
@@ -287,10 +297,11 @@
       return;
     }
     var p = person(name), slot = Number(b.dataset.slot);
+    if (legacy && slot < LEGACY_OFFSET) return;
     var on = p.slots.charAt(slot) !== '1';
     p.slots = p.slots.slice(0, slot) + (on ? '1' : '0') + p.slots.slice(slot + 1);
     render();
-    save('set', { name: name, slot: slot, on: on }, 'Couldn’t save that tick.');
+    save('set', { name: name, slot: legacy ? slot - LEGACY_OFFSET : slot, on: on }, 'Couldn’t save that tick.');
   });
 
   els.me.addEventListener('change', function () { setMe(els.me.value); status(''); });
@@ -340,7 +351,7 @@
     message('This page is for a private group. Please open it from the link shared in the group chat.');
     return;
   }
-  try { var saved = JSON.parse(read(CACHE)); if (Array.isArray(saved)) accept(saved); } catch (e) { /* none */ }
+  try { var saved = JSON.parse(read(CACHE)); accept(Array.isArray(saved) ? { people: saved } : saved); } catch (e) { /* none */ }
   if (!API) { if (!people.length) message('Temporarily unavailable. Please try again in a few minutes.'); return; }
   load(true).then(function () {
     // On the first visit, scroll today (or Christmas week) into view.
