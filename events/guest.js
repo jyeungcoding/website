@@ -319,17 +319,19 @@
   }
 
   // ---- RSVP form ----
-  // Renders the RSVP for an invited guest into `node` from an `event` reply.
+  // Renders the RSVP for an invited guest into `node` from an `event` reply. A page may show several (one per event).
   // opts: {finalNote (text for "a yes is final"), goingTitle(name), goingNote (added after "You’re down as coming."),
+  // closedTitle, closedNote (shown instead of "RSVPs are closed.", e.g. for RSVPs that open later),
   // onSaved() (reload the page), onSignedOut()}.
-  var flashNext = '';
+  var flashNext = {}; // a message to show once, per event, after its form is saved
   function rsvp(node, r, opts) {
     opts = opts || {};
     clear(node);
     var me = r.rsvp, spots = r.spots || {}, name = (r.viewer && r.viewer.name) || '';
     var closed = r.event.status !== 'open', final = !!(r.rules && r.rules.yes_is_final);
     var plusAllowed = !!(r.invite && r.invite.plus_one_allowed);
-    var flash = flashNext; flashNext = '';
+    var flash = flashNext[r.event.id] || ''; delete flashNext[r.event.id];
+    var ids = r.event.id; // keeps the form's ids unique when a page shows several
 
     function box(title, lines, action) {
       var b = notice(node, title, null);
@@ -344,6 +346,7 @@
           final && !opts.goingNote ? 'A yes is final. Please message Justin if your plans change.' : ''],
         !final && !closed ? 'Change your reply' : '');
     }
+    if (closed && opts.closedTitle && !me) return box(opts.closedTitle, [opts.closedNote || ''], '');
     if (closed) return box('RSVPs are closed.', [me && me.response === 'no' ? 'You said you can’t make it.' : me && me.response === 'waitlist' ? 'You’re on the waitlist. I’ll let you know if a spot opens up.' : ''], '');
     if (me && me.response === 'waitlist' && !(spots.left >= (me.plus_one_name ? 2 : 1))) {
       return box('You’re on the waitlist.', [flash, 'I’ll let you know if ' + (me.plus_one_name ? 'two spots open' : 'a spot opens') + ' up.'], 'Change your reply');
@@ -364,7 +367,7 @@
       var current = me && me.response === 'no' ? 'no' : me && me.plus_one_name ? 'plus' : 'yes';
       var noRoom = spots.left === 1;
       if (noRoom && current === 'plus') current = 'yes';
-      f.appendChild(choice('answer', 'Are you coming?', answers, current, noRoom ? 'plus' : ''));
+      f.appendChild(choice('answer', 'Are you coming?', answers, current, noRoom ? 'plus' : '', ids));
       var plusHint = el('p', 'g-hint', 'Only one spot left, so there’s no room for a plus one.');
       plusHint.hidden = !(plusAllowed && noRoom);
       f.appendChild(plusHint);
@@ -386,7 +389,7 @@
             part = textField(label, input);
           } else {
             var opts2 = q.type === 'yesno' ? [['yes', 'Yes'], ['no', 'No']] : q.options.map(function (o) { return [o, o]; });
-            part = choice(id, label, opts2, given[id] || '', '');
+            part = choice(id, label, opts2, given[id] || '', '', ids);
           }
           part.dataset.question = id;
           part.dataset.required = q.required ? '1' : '';
@@ -441,7 +444,7 @@
         call('rsvp', data).then(function (res) {
           btn.disabled = false; btn.textContent = label;
           if (res.ok) {
-            flashNext = res.response === 'no' ? 'Thanks for letting me know. If your plans change, you can still say yes while there’s room.'
+            flashNext[r.event.id] = res.response === 'no' ? 'Thanks for letting me know. If your plans change, you can still say yes while there’s room.'
               : res.response === 'waitlist' && data.response === 'yes' ? 'Sorry, the last spots have just gone, so you’re on the waitlist.' : '';
             return opts.onSaved && opts.onSaved(res);
           }
@@ -458,13 +461,13 @@
     }
   }
 
-  // A row of segmented radio buttons.
-  function choice(name, legend, options, value, disabled) {
+  // A row of segmented radio buttons. `scope` (e.g. the event's ID) keeps ids unique when a page has several forms.
+  function choice(name, legend, options, value, disabled, scope) {
     var fs = el('fieldset', 'g-seg');
     fs.appendChild(el('legend', 'g-legend', legend));
     fs.dataset.n = options.length;
     options.forEach(function (o, i) {
-      var id = 'g-' + name.replace(/\W/g, '-') + '-' + i;
+      var id = 'g-' + (scope ? String(scope).replace(/\W/g, '-') + '-' : '') + name.replace(/\W/g, '-') + '-' + i;
       var input = el('input'); input.type = 'radio'; input.name = name; input.value = o[0]; input.id = id;
       input.checked = o[0] === value; input.disabled = o[0] === disabled;
       var label = el('label', '', o[1]); label.htmlFor = id;

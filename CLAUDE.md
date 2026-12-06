@@ -9,7 +9,7 @@ Read this first in every session. Before finishing, update the **Session log** a
 ## What this is
 Justin's personal site at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
-- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, the unlisted trip page `/events/morzine2027/`, the standard event page `/events/e/?id=ID`, and `/events/verify/` (where the link in a sign-in email lands). `/morzine2027/` is only a redirect to the trip page (see below). `/hkdec26/` is a standalone, temporary availability page for a group of friends (see below), not linked from anywhere.
+- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, the unlisted trip page `/events/morzine2027/`, the unlisted New Year’s Eve page `/events/nye2026/`, the standard event page `/events/e/?id=ID`, and `/events/verify/` (where the link in a sign-in email lands). `/morzine2027/` is only a redirect to the trip page (see below). `/hkdec26/` is a standalone, temporary availability page for a group of friends (see below), not linked from anywhere.
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
 ## Private architecture document
@@ -50,6 +50,7 @@ The site will grow into several connected pages, so keep one shared system rathe
 ## Refactor backlog
 Known places that don't follow the principles above. Ask Justin before tackling any of them.
 - `.section-nav.strip` repeats a few declarations from the phone version of `.section-nav` (inside the 900px media query). They could share one rule, but that means restructuring the About me page's section links; prove no visible change if doing it.
+- The New Year’s Eve page loads the trip page's `events/morzine2027/page.css` for the shared design, then its own `page.css` on top, so a change to the trip page's styles also changes the NYE page. The shared parts (hero, pass card, ring, timeline, cards, resources, and the navy RSVP panel) could move into one shared events file (e.g. `events/trip.css`); prove no visible change on both pages if doing it.
 - `.unit` (the location line under each role, e.g. "London") declares `font-size: 13px`, but `.entry p` overrides it, so it shows at 15px. Either delete the unused 13px or make it apply. Making it apply would be a visible change, so ask Justin first.
 
 ## Stack and files
@@ -60,7 +61,7 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - `index.html`: the About me page (About, Experience, Education, and Hobbies), marked with `<!-- ===== NAME ===== -->` comments.
   - To add a role, copy an `<article class="entry">` block (newest first).
   - Deals and projects use `<div class="deal">` with a `.deal-meta` title; add a `.points` list underneath only if Justin wants a description.
-- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page (`index.html`, `404.html`, `events/index.html`, `events/morzine2027/index.html`, `events/e/index.html`, and `events/verify/index.html`). Redirect pages (e.g. `morzine2027/index.html`) and the standalone `hkdec26/index.html` don't have it. Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
+- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page (`index.html`, `404.html`, `events/index.html`, `events/morzine2027/index.html`, `events/nye2026/index.html`, `events/e/index.html`, and `events/verify/index.html`). Redirect pages (e.g. `morzine2027/index.html`) and the standalone `hkdec26/index.html` don't have it. Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
 - **Footer:** between `<!-- FOOTER START -->` and `<!-- FOOTER END -->`, the same on every page with the site bar: `© year Justin Yeung`, then, only if the page shows photos that need credit, a small `.footer-credits` line under it. The LinkedIn link appears in the footer on About me only. The trip page uses it too, with all its photo credits in the `.footer-credits` line.
 - **Section links:** on the About me page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages reuse `.section-nav` for their own sections; pages without a side column use `<nav class="section-nav strip" aria-label="On this page">` right after the site bar. `styles.css` sets the scroll offset for strip pages, so headings land just below the strip.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
@@ -124,6 +125,15 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - Its `.card` reuses the shared one with rounder corners and no padding. `page.css` cancels the shared `h2` underline and section spacing, because the page has its own heading style. Keep the photo credits in its footer for any photo that stays.
 - **Old address:** the page used to be at `/morzine2027/`, and personal links were sent out with that address. `morzine2027/index.html` is a redirect page that must stay: `morzine2027/redirect.js` sends visitors to `/events/morzine2027/`, keeping `?g=CODE` and any `#section`, and a `<noscript>` refresh covers browsers with scripts off. It keeps the link-preview tags so links already shared still preview correctly. Don't delete it.
 
+### Unlisted page `/events/nye2026/` (New Year’s Eve 2026, Hong Kong)
+- Fireworks from a yacht in Causeway Bay Typhoon Shelter, then a table at a club in Lan Kwai Fong. A custom page in the trip page's design: it loads `events/morzine2027/page.css` and then its own `events/nye2026/page.css` and `page.js` (each with its own `?v=` tag). Same site bar, `.section-nav.strip` (The night, Getting there, Good to know, Resources, and RSVP as a gold `.section-cta`), and standard footer with photo and video credits.
+- **Two events in the Sheet, one page:** `nye2026` (the boat) and `nye2026-club` (the club), each with its own guests, plus-one ticks, spots, and RSVP, and both with `page` set to `/events/nye2026/`. The page asks the script for both and merges their rows. The club's RSVPs can open later: while its status is closed, invited guests see "Club RSVPs open soon" (text from its `Opens` row). To open them, set the club event's status to open. The Events list shows the two as one card (an event whose page is another event's custom page merges into that event's card).
+- **Header:** a looping, muted fireworks video (`img/hero.mp4`, a smaller `hero-sm.mp4` on screens 900px and narrower, and a still `hero.jpg` for devices set to reduce motion). The pass card has a **double ring**: the boat outside (gold), the club inside (navy; light in dark mode), each showing spots left, "Open" (no capacity), "Soon" (RSVPs not open), or "Full"; visitors who aren't invited see "Limited spots".
+- **The night:** itinerary groups in the Sheet are 24-hour times (e.g. `21:55`), shown as "9:55pm" and sorted through midnight. Media matched by the group's first-row label in `page.js` (`MEDIA`): Meet (the pier walk video), Boat, Transfer, and Club.
+- **Getting there:** a card per `maps` row (invited guests only): an embedded Google map and Google Maps and Apple Maps buttons. The row's value is either `lat,lng` or an address. The locations stay out of the HTML.
+- **Good to know:** the dress code (public, from the `dress` row; the temperature note is its value) and, for invited guests, a costs card (the club's total plus the boat's items).
+- **RSVP:** a spots bar for each part (a block per spot up to 16, otherwise one bar), who's going on the boat and at the club, and a form per event the guest is invited to. `guest.js` keeps several forms on one page apart by event ID.
+
 ## Workflow for each change
 1. Work on `main`. Justin has authorised pushing directly to `main` (no PRs).
 2. Validate every page with `npx --yes html-validate@8.24.0 "*.html" "*/index.html" "*/*/index.html"`, and run `python3 tools/check_events.py`. Both must pass.
@@ -186,6 +196,8 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [ ] Justin: paste version 3 of `hkdec26-apps-script.gs` into the HK Sheet's Apps Script and deploy it as a new version of the same deployment (until then `/hkdec26/` shows 21 Dec – 10 Jan).
 - [ ] Justin: share the `/hkdec26/` private link (from the script's `setup` log) in the group chat.
 - [ ] After the HK trip (Jan 2027): ask Justin whether to remove `/hkdec26/`, its Sheet, and its script.
+- [ ] Justin: invite NYE guests in the Sheet (to the boat, the club, or both; tick plus ones per event), decide whether the boat has a capacity, and set the club's status to open when its RSVPs open (and update the boat's RSVP intro, which says club RSVPs open later).
+- [ ] Justin: list the NYE event on the Events page if wanted (it's unlisted for now).
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
@@ -230,5 +242,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-06: `/hkdec26/` now starts on Mon 14 Dec (banner and preview text updated). The 14–20 Dec squares stay greyed out until version 2 of its script is deployed; existing ticks keep their dates.
 - 2026-12-06: `/hkdec26/`: the date range and public holidays now come from a Settings tab in its Sheet (script version 3), so they can change without code; the page draws whatever range it's sent and its date label follows.
 - 2026-12-06: `/hkdec26/`: dates removed from the link-preview banner and description.
+- 2026-12-06: Added `/events/nye2026/`, the New Year’s Eve page: a fireworks video header, a double spots ring (boat and club), the night's timeline with photos and the pier video, maps with Google Maps and Apple Maps links, the dress code, and separate boat and club RSVPs (club RSVPs can open later). Its text is in the Sheet as two linked events. `guest.js` now supports several RSVP forms on one page, and the Events list merges linked events into one card.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

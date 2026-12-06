@@ -33,7 +33,7 @@
     a.dataset.invited = e.invited ? 'yes' : '';
     var img = G.el('img', 'event-thumb');
     img.alt = ''; img.width = 800; img.height = 500; img.loading = 'lazy';
-    img.src = '/events/img/' + encodeURIComponent(e.id) + '.jpg';
+    img.src = '/events/img/' + encodeURIComponent(pageId(e)) + '.jpg';
     img.addEventListener('error', function () { if (img.src.indexOf('default.jpg') < 0) img.src = '/events/img/default.jpg'; });
     a.appendChild(img);
     var body = G.el('div', 'event-body');
@@ -46,9 +46,25 @@
     return a;
   }
 
+  // An event can share another event's custom page (e.g. the club part of a night out, with its own RSVP and spots).
+  // It then shows as one card: the page's own event, with the badges of both. Thumbnails follow the page.
+  function pageId(e) { var m = /^\/events\/([^\/?#]+)\/$/.exec(e.href || ''); return m && m[1] !== 'e' ? decodeURIComponent(m[1]) : e.id; }
+  function merge(list) {
+    var by = {};
+    list.forEach(function (e) { by[e.id] = e; });
+    return list.filter(function (e) {
+      var main = pageId(e) !== e.id && by[pageId(e)];
+      if (!main) return true;
+      main.invited = main.invited || e.invited;
+      main.going = main.going || e.going;
+      return false;
+    });
+  }
+
   function render(reply) {
     G.clear(grid);
     grid.removeAttribute('aria-busy');
+    reply = Object.assign({}, reply, { events: merge((reply.events || []).map(function (e) { return Object.assign({}, e); })) });
     cards = (reply.events || []).slice().sort(function (a, b) { return a.start < b.start ? 1 : a.start > b.start ? -1 : 0; }).map(card);
     cards.forEach(function (c) { grid.appendChild(c); });
 
