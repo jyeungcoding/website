@@ -40,6 +40,8 @@
 .map-body{padding:18px 22px 22px}
 .map-name{margin:0;font:600 21px/1.25 var(--serif);color:var(--ink)}
 .map-addr{margin:6px 0 16px;font-size:14px;color:var(--muted)}
+.map-dirs{margin:-4px 0 18px;padding-left:18px;font-size:15px;line-height:1.5;color:var(--text)}
+.map-dirs li+li{margin-top:6px}
 .map-links{display:flex;flex-wrap:wrap;gap:8px}
 .map-links a{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;font:600 14px/1 var(--sans);color:var(--ink);text-decoration:none;transition:border-color .15s,color .15s}
 .map-links a:hover{border-color:var(--accent);color:var(--accent)}
@@ -51,13 +53,13 @@
 .walks figcaption{margin-top:8px;font:500 10px/1.25 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* ===== Good to know ===== */
-.info.two{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start}
+.info.two{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:stretch}
 .info.two>.card:only-child{grid-column:1/-1}
 .dress-text{margin:0;padding:22px 24px 24px;font:400 19px/1.45 var(--serif);color:var(--ink)}
 .dress-text span{display:block;margin-top:10px;font:400 14px/1.5 var(--sans);color:var(--muted)}
 .info.two .costs{grid-column:auto;grid-template-columns:200px 1fr}
 .info.two .costs .tot b{font-size:52px}
-.info.two .costs.items-only{grid-template-columns:1fr}
+.info.two .costs.items-only,.info.two .costs.total-only{grid-template-columns:1fr}
 .info.two .items li{grid-template-columns:110px 60px 1fr}
 
 /* ===== RSVP: a block of spots each for the boat and the club, and two forms ===== */

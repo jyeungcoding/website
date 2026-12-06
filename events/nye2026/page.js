@@ -115,11 +115,11 @@
   // ---- The night: itinerary groups are times ("21:55"), sorted through midnight ----
   // Media for each part, matched by the label of the group's first row. Credits are in the footer.
   var MEDIA = {
-    Meet: ['img', 'pier.jpg', '', 'Sampans moored at the pier in Causeway Bay Typhoon Shelter'],
+    Meet: ['img', 'pier.jpg', '', 'Steps down to the ferries at the pier in Causeway Bay Typhoon Shelter'],
     Boat: ['img', 'yachts.jpg', '', 'Yachts moored in Causeway Bay Typhoon Shelter'],
     Fireworks: ['img', 'fireworks.jpg', '', 'Fireworks over the yachts in Causeway Bay Typhoon Shelter'],
-    Transfer: ['img', 'lkf.jpg', '', 'Crowds and police barriers on D’Aguilar Street in Lan Kwai Fong at night'],
-    Club: ['img', 'upper.jpg', '', 'D’Aguilar Street at night, by California Tower in Lan Kwai Fong']
+    Transfer: ['img', 'lkf.jpg', '', 'A bar under the neon Lan Kwai Fong street sign at night'],
+    Club: ['img', 'upper.jpg', '', 'The neon sign at the entrance to Upper Hong Kong']
   };
   function minutes(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return 9999; var h = +m[1]; return (h < 12 ? h + 24 : h) * 60 + +m[2]; }
   function clock(t, node) { // "21:55" → 9:55 pm, "01:00" → 1 am
@@ -154,9 +154,11 @@
       if (clock(g.group, num)) text.appendChild(num);
       if (h.value) text.appendChild(G.el('div', 'dname', h.value));
       if (h.text) text.appendChild(G.el('h3', '', h.text));
-      var ul = G.el('ul');
-      g.items.forEach(function (d) { ul.appendChild(G.text(G.el('li'), d.text)); });
-      text.appendChild(ul);
+      if (g.items.length) {
+        var ul = G.el('ul');
+        g.items.forEach(function (d) { ul.appendChild(G.text(G.el('li'), d.text)); });
+        text.appendChild(ul);
+      }
       day.appendChild(text);
       days.appendChild(day);
     });
@@ -164,8 +166,12 @@
   }
 
   // ---- Getting there: a map per place ("lat,lng" or an address in value), with Google Maps and Apple Maps ----
+  // Rows in the same group without a value are directions, listed under that place's map.
   function renderMaps(boat, club) {
-    var box = G.clear(slot('maps')), list = both(boat, club, 'maps');
+    var box = G.clear(slot('maps')), list = both(boat, club, 'maps'), dirs = {};
+    list.forEach(function (d) {
+      if (!String(d.value || '').trim() && d.group) (dirs[d.group] = dirs[d.group] || []).push(d);
+    });
     list.forEach(function (d) {
       var where = String(d.value || '').trim();
       if (!where) return;
@@ -178,6 +184,11 @@
       var body = G.el('div', 'map-body');
       body.appendChild(G.el('h3', 'map-name', d.label));
       if (d.text) body.appendChild(G.el('p', 'map-addr', d.text));
+      if (d.group && dirs[d.group]) {
+        var ul = G.el('ul', 'map-dirs');
+        dirs[d.group].forEach(function (x) { ul.appendChild(G.text(G.el('li'), x.text)); });
+        body.appendChild(ul);
+      }
       var links = G.el('div', 'map-links');
       var google = G.safeUrl(d.url) || 'https://www.google.com/maps/search/?api=1&query=' + (coords ? q : encodeURIComponent(where));
       links.appendChild(G.external(G.el('a', '', 'Google Maps ↗'), google));
@@ -191,14 +202,14 @@
     showSection('getting-there', box.children.length > 0);
   }
 
-  // The walk to the pier, filmed at night and by day: plays only when tapped.
+  // Where the pier is: the walk there, filmed at night and by day: plays only when tapped.
   var WALKS = [
     ['walk-night', 'At night', 'Walking along the waterfront to the pier at night'],
     ['walk-day', 'By day', 'Walking along the waterfront to the pier by day']
   ];
   function walks() {
     var card = G.el('div', 'card walks'), body = G.el('div', 'walks-body'), row = G.el('div', 'walks-row');
-    body.appendChild(G.el('h3', 'map-name', 'The walk to the pier'));
+    body.appendChild(G.el('h3', 'map-name', 'Pier location'));
     body.appendChild(G.el('p', 'map-addr', 'Along the waterfront of the typhoon shelter, filmed at night and by day.'));
     card.appendChild(body);
     WALKS.forEach(function (w) {
@@ -233,6 +244,7 @@
       tot.appendChild(G.el('b', '', head.value)); tot.appendChild(G.text(G.el('p'), head.text));
       card.appendChild(tot);
     }
+    if (!items.length) { card.classList.add('total-only'); box.appendChild(card); return; }
     var ul = G.el('ul', 'items');
     items.forEach(function (d) {
       var li = G.el('li');
