@@ -1,5 +1,5 @@
-// Events page: cards from the events database (through /events/guest.js), sign-in, and the filters
-// (search, type, when, and Invited). Filters are saved in the address, e.g. /events/?type=holiday&when=past&q=ski,
+// Events page: cards from the events database (through /events/guest.js), earliest first, sign-in, and the filters
+// (search, when, and type; Upcoming by default). Filters are saved in the address, e.g. /events/?when=past&type=holiday&q=ski,
 // so a filtered view can be shared. Defaults are left out of the address.
 (function () {
   var G = window.Guest;
@@ -11,12 +11,12 @@
   var bar = document.querySelector('.guest-bar');
   var panel = document.querySelector('.guest-panel');
   var typeRow = document.querySelector('[data-filter="type"]');
-  var invitedRow = document.querySelector('[data-filter="invited"]');
   var cards = [];
 
-  var state = { type: 'all', when: 'all', invited: 'all', q: '' };
+  var FILTERS = ['when', 'type'], DEFAULTS = { when: 'upcoming', type: 'all' };
+  var state = { when: DEFAULTS.when, type: DEFAULTS.type, q: '' };
   var url = new URLSearchParams(location.search);
-  ['type', 'when', 'invited'].forEach(function (k) { if (url.get(k)) state[k] = url.get(k).toLowerCase(); });
+  FILTERS.forEach(function (k) { if (url.get(k)) state[k] = url.get(k).toLowerCase(); });
   state.q = url.get('q') || '';
 
   function today() {
@@ -30,7 +30,6 @@
     a.href = e.href;
     a.dataset.type = (e.type || 'Other').toLowerCase();
     a.dataset.start = e.start; a.dataset.end = e.end || e.start;
-    a.dataset.invited = e.invited ? 'yes' : '';
     var img = G.el('img', 'event-thumb');
     img.alt = ''; img.width = 800; img.height = 500; img.loading = 'lazy';
     img.src = '/events/img/' + encodeURIComponent(pageId(e)) + '.jpg';
@@ -65,7 +64,7 @@
     G.clear(grid);
     grid.removeAttribute('aria-busy');
     reply = Object.assign({}, reply, { events: merge((reply.events || []).map(function (e) { return Object.assign({}, e); })) });
-    cards = (reply.events || []).slice().sort(function (a, b) { return a.start < b.start ? 1 : a.start > b.start ? -1 : 0; }).map(card);
+    cards = (reply.events || []).slice().sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; }).map(card);
     cards.forEach(function (c) { grid.appendChild(c); });
 
     // Type chips from the events' types.
@@ -76,8 +75,6 @@
       var b = G.el('button', 'chip', t); b.type = 'button'; b.dataset.value = t.toLowerCase(); b.setAttribute('aria-pressed', 'false');
       typeRow.appendChild(b);
     });
-    invitedRow.hidden = !reply.signed_in;
-    if (!reply.signed_in && state.invited !== 'all') state.invited = 'all';
     filters.hidden = !cards.length;
     if (!cards.length) { empty.textContent = 'No events yet.'; empty.hidden = false; } else empty.textContent = 'No events match.';
     apply(false);
@@ -87,17 +84,16 @@
   // ---- Filters ----
   function apply(save) {
     var now = today(), shown = 0, q = state.q.trim().toLowerCase();
-    ['type', 'when', 'invited'].forEach(function (k) {
+    FILTERS.forEach(function (k) {
       var row = document.querySelector('[data-filter="' + k + '"]');
-      var chips = row.querySelectorAll('.chip'), found = false;
-      chips.forEach(function (c) { var on = c.dataset.value === state[k]; found = found || on; c.setAttribute('aria-pressed', String(on)); });
-      if (!found) { state[k] = 'all'; chips[0].setAttribute('aria-pressed', 'true'); }
+      var chips = row.querySelectorAll('.chip');
+      if (!row.querySelector('.chip[data-value="' + state[k] + '"]')) state[k] = DEFAULTS[k]; // e.g. a type that no longer exists
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.value === state[k])); });
     });
     cards.forEach(function (c) {
       var past = c.dataset.end < now;
       var ok = (state.type === 'all' || c.dataset.type === state.type) &&
         (state.when === 'all' || (state.when === 'past') === past) &&
-        (state.invited === 'all' || c.dataset.invited === 'yes') &&
         (!q || c.searchText.indexOf(q) >= 0);
       c.hidden = !ok;
       if (ok) shown++;
@@ -105,7 +101,7 @@
     if (cards.length) empty.hidden = shown > 0;
     if (save) {
       var p = new URLSearchParams();
-      ['type', 'when', 'invited'].forEach(function (k) { if (state[k] !== 'all') p.set(k, state[k]); });
+      FILTERS.forEach(function (k) { if (state[k] !== DEFAULTS[k]) p.set(k, state[k]); });
       if (state.q.trim()) p.set('q', state.q.trim());
       var s = p.toString();
       history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);

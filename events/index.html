@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/events/guest.css?v=20261203-1">
   <link rel="stylesheet" href="/events/page.css?v=20261203-1">
   <script src="/events/guest.js?v=20261206-1" defer></script>
-  <script src="/events/page.js?v=20261206-1" defer></script>
+  <script src="/events/page.js?v=20261206-2" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -66,17 +66,13 @@
     <div class="event-filters" role="search" hidden>
       <input aria-label="Search events" class="event-search" type="search" placeholder="Search events" autocomplete="off">
       <div class="chip-groups">
-        <div class="chip-row" role="group" aria-label="Event type" data-filter="type">
-          <button class="chip" type="button" data-value="all" aria-pressed="true">All</button>
-        </div>
         <div class="chip-row" role="group" aria-label="When" data-filter="when">
-          <button class="chip" type="button" data-value="all" aria-pressed="true">All</button>
-          <button class="chip" type="button" data-value="upcoming" aria-pressed="false">Upcoming</button>
+          <button class="chip" type="button" data-value="all" aria-pressed="false">All</button>
+          <button class="chip" type="button" data-value="upcoming" aria-pressed="true">Upcoming</button>
           <button class="chip" type="button" data-value="past" aria-pressed="false">Past</button>
         </div>
-        <div class="chip-row" role="group" aria-label="Invitations" data-filter="invited" hidden>
+        <div class="chip-row" role="group" aria-label="Event type" data-filter="type">
           <button class="chip" type="button" data-value="all" aria-pressed="true">All</button>
-          <button class="chip" type="button" data-value="yes" aria-pressed="false">Invited</button>
         </div>
       </div>
     </div>
