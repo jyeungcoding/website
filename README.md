@@ -24,6 +24,7 @@ This is my personal site: an About me page, plus events. Claude edits it for me 
 | `events/morzine2027/` | The unlisted ski-trip page (`yeungjustin.com/events/morzine2027/`): its own design, with its text from the Sheet. `index.html`, its own `page.css` and `page.js`, and its photos in `img/` |
 | `tools/check_events.py` | A check that the events pages are wired up consistently (shared files, thumbnails, privacy tags) |
 | `morzine2027/` | Forwards the trip page's old address (and guests' personal links) to the new one. Keep it |
+| `hkdec26/` | A temporary, standalone page (`yeungjustin.com/hkdec26/`) where friends tick which lunches and dinners they're free for in Hong Kong over Christmas and New Year. Not linked from the site; it has its own private Sheet and script, and opens only with the shared private link |
 | `img/og.jpg` | The banner shown when a link to the site is shared (WhatsApp, LinkedIn, etc.) |
 | `.htmlvalidate.json` | Settings for the HTML check Claude runs before each push |
 | `favicon.svg` | The browser-tab icon |

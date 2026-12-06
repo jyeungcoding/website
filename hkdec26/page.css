@@ -1,0 +1,103 @@
+/* /hkdec26/: who's free for lunch and dinner. Builds on the tokens in /styles.css. */
+
+/* ===== Page tokens ===== */
+.hk {
+  --hk-free: var(--navy);       /* a ticked meal */
+  --hk-heat: var(--gold);       /* the Free row: stronger = more people */
+  --hk-cell: 40px;
+  --hk-name: 112px;
+}
+@media (prefers-color-scheme: dark) {
+  .hk { --hk-free: var(--gold); }
+}
+
+/* ===== Intro and messages ===== */
+.hk .card-k { color: var(--accent); margin: 0 0 10px; }
+.hk h1 { margin-bottom: 12px; }
+.hk-intro { color: var(--muted); margin: 0 0 28px; }
+.hk-message { color: var(--text); border: 1px solid var(--rule); background: var(--surface); border-radius: 10px; padding: 18px 20px; }
+.hk-status { min-height: 1.5em; font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.hk-status.is-error { color: var(--accent); }
+.hk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ===== Editing bar ===== */
+.hk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; margin-bottom: 18px; border: 1px solid var(--rule); background: var(--surface); border-radius: 10px; }
+.hk-me { display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; font-size: 14px; color: var(--muted); }
+.hk-me select, .hk-add input { font: 600 15px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 14px; }
+.hk-me select { padding-right: 30px; min-width: 0; max-width: 100%; }
+.hk-add input { font-weight: 500; width: 13em; max-width: 100%; }
+.hk-me select:focus, .hk-add input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hk-add[hidden], .hk-tools[hidden], .hk-btn[hidden] { display: none; }
+.hk-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.hk-btn { font: 600 14px var(--sans); color: var(--text); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 7px 14px; cursor: pointer; transition: border-color .15s, color .15s; }
+.hk-btn:hover { border-color: var(--accent); color: var(--accent); }
+.hk-btn-primary { color: var(--accent); border-color: var(--accent); }
+.hk-tools { margin-left: auto; display: flex; gap: 16px; }
+.hk-link { font: 500 13px var(--sans); color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+.hk-link:hover { color: var(--accent); }
+
+/* ===== Grid ===== */
+.hk-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); -webkit-overflow-scrolling: touch; }
+.hk-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hk-grid { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.hk-grid th, .hk-grid td { padding: 0; text-align: center; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--surface); }
+.hk-grid tr > :last-child { border-right: 0; }
+
+/* Names stay pinned on the left while the dates scroll. */
+.hk-grid .hk-n { position: sticky; left: 0; z-index: 1; min-width: var(--hk-name); max-width: var(--hk-name); text-align: left; border-right: 1px solid var(--accent); }
+.hk-n button { display: block; width: 100%; padding: 0 12px; height: var(--hk-cell); font: 600 13px var(--sans); color: var(--ink); text-align: left; background: none; border: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-n button:hover { color: var(--accent); }
+
+.hk-d { padding: 8px 0 3px; font-weight: 600; color: var(--ink); font-size: 13px; white-space: nowrap; }
+.hk-d small { display: block; font-weight: 400; font-size: 10px; color: var(--muted); letter-spacing: .04em; }
+.hk-d.is-today { color: var(--accent); }
+.hk-d.is-today small { color: var(--accent); font-weight: 600; }
+.hk-star { color: var(--accent); }
+.hk-m { font-size: 10px; font-weight: 500; color: var(--muted); padding: 3px 0; }
+.hk-grid .wk { border-right: 2px solid var(--muted); } /* end of each week (Sunday dinner) */
+
+.hk-c { width: var(--hk-cell); min-width: var(--hk-cell); height: var(--hk-cell); }
+.hk-c button { display: block; width: 100%; height: 100%; min-height: var(--hk-cell); background: none; background-clip: content-box; border: 0; border-radius: 7px; padding: 4px; cursor: pointer; transition: background-color .12s; }
+.hk-c button:hover { background-color: var(--accent-soft); }
+.hk-c button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hk-c.on button, .hk-c.on button:hover { background-color: var(--hk-free); }
+
+/* The row being edited: light brass shading with one border around the whole row. */
+.hk-grid tr.mine > * { background: var(--accent-soft); border-top: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent); }
+.hk-grid tr.mine > :first-child { border-left: 1.5px solid var(--accent); }
+.hk-grid tr.mine > :last-child { border-right: 1.5px solid var(--accent); }
+.hk-grid tr.mine .hk-n button { color: var(--accent); }
+.hk-grid tr.mine .hk-c button:hover { background-color: color-mix(in srgb, var(--hk-free) 25%, transparent); }
+.hk-grid tr.mine .hk-c.on button { background-color: var(--hk-free); }
+.hk-grid tr.above-mine > * { border-bottom-color: transparent; }
+
+/* The Free row: count, shaded by how many are free. */
+.hk-grid tr.tot .hk-n { color: var(--accent); font-weight: 600; font-size: 13px; padding: 0 12px; border-bottom: 0; }
+.hk-grid tr.tot td { border-bottom: 0; }
+.hk-t button { display: block; width: 100%; height: var(--hk-cell); font: 600 13px var(--sans); color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
+.hk-t button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -3px; }
+.hk-t.h1 button { background: color-mix(in srgb, var(--hk-heat) 15%, transparent); }
+.hk-t.h2 button { background: color-mix(in srgb, var(--hk-heat) 32%, transparent); }
+.hk-t.h3 button { background: color-mix(in srgb, var(--hk-heat) 50%, transparent); }
+.hk-t.h4 button { background: color-mix(in srgb, var(--hk-heat) 72%, transparent); }
+.hk-t.h5 button { background: var(--hk-heat); color: var(--navy); }
+
+.hk-empty td { padding: 18px; color: var(--muted); font-size: 14px; text-align: left; }
+
+/* ===== Below the grid ===== */
+.hk-who { font-size: 15px; color: var(--text); margin: 14px 0 4px; min-height: 1.5em; }
+.hk-who strong { color: var(--ink); font-weight: 600; }
+.hk-legend { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.hk-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 10px; }
+.hk-key:first-child { margin-left: 0; }
+.hk-key-free { background: var(--hk-free); }
+.hk-key-mine { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+.hk-legend .hk-star { margin-left: 10px; }
+
+/* ===== Responsive ===== */
+@media (max-width: 560px) {
+  .hk { --hk-cell: 36px; --hk-name: 88px; }
+  .hk-tools { margin-left: 0; }
+  .hk-n button { padding: 0 8px; }
+  .hk-grid tr.tot .hk-n { padding: 0 8px; }
+}

@@ -9,7 +9,7 @@ Read this first in every session. Before finishing, update the **Session log** a
 ## What this is
 Justin's personal site at https://yeungjustin.com, served by GitHub Pages from the `main` branch. Justin wants to write no code. Claude does every edit from start to finish and explains things in plain language.
 
-- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, the unlisted trip page `/events/morzine2027/`, the standard event page `/events/e/?id=ID`, and `/events/verify/` (where the link in a sign-in email lands). `/morzine2027/` is only a redirect to the trip page (see below).
+- **Pages:** `/` (`index.html`, the **About me** page), `/events/` (a searchable, filterable list of events), `404.html`, the unlisted trip page `/events/morzine2027/`, the standard event page `/events/e/?id=ID`, and `/events/verify/` (where the link in a sign-in email lands). `/morzine2027/` is only a redirect to the trip page (see below). `/hkdec26/` is a standalone, temporary availability page for a group of friends (see below), not linked from anywhere.
 - **Content source:** Justin's CV, which is not in the repo. Ask him for the latest version when updating. LinkedIn: https://www.linkedin.com/in/yeungjustin.
 
 ## Private architecture document
@@ -30,7 +30,7 @@ Justin's preferences, gathered over time. When he states a new preference or cor
 - **Naming:** the home page is "About me", not a CV. Call it that in labels, previews and docs.
 - **Layout:** every page uses the same total width (`--max`, matching the site bar and footer); intro text on single-column pages is capped at a readable line length. On the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
 - **Navigation (two layers):** the **site bar** at the top lists pages only (About me, Events, and LinkedIn). It is identical on every page and underlines the current page. **Section links** within a page (`.section-nav`) are separate. On the CV page they sit in the left column under the role, in the line-and-label style, highlighting the section in view. On screens 900px wide and below they become a strip pinned under the header that scrolls sideways. The site bar collapses into the ☰ menu only below 560px.
-- **One navigation system across the whole site (Justin, 2026-12-01).** Every page, including sub-pages with their own design (e.g. the trip page), uses the shared site bar unchanged at the top, and `.section-nav` for links to its own sections: the vertical list in a side column, or the `.section-nav.strip` variant pinned under the site bar on pages without one. No page-specific top bars or menus. When the navigation changes, change it on every page in the same commit.
+- **One navigation system across the whole site (Justin, 2026-12-01).** Every page (except the standalone `/hkdec26/`, which by Justin's choice has no site bar and no links to or from the site), including sub-pages with their own design (e.g. the trip page), uses the shared site bar unchanged at the top, and `.section-nav` for links to its own sections: the vertical list in a side column, or the `.section-nav.strip` variant pinned under the site bar on pages without one. No page-specific top bars or menus. When the navigation changes, change it on every page in the same commit.
 - **Components:** a page's main call to action in its section strip is a gold pill (`<a class="section-cta">`, e.g. RSVP on the trip page); small uppercase tracked labels (`.card-k`, `.deal-meta`) above serif titles; a brass hairline under section headings; cards with thin borders that turn brass on hover.
 - **Footer:** minimal and the same on every page: the copyright line, with any photo credits in small print beneath it. LinkedIn only on About me.
 - **Theme:** dark mode follows the visitor's device setting. No theme toggle.
@@ -60,11 +60,19 @@ Known places that don't follow the principles above. Ask Justin before tackling 
 - `index.html`: the About me page (About, Experience, Education, and Hobbies), marked with `<!-- ===== NAME ===== -->` comments.
   - To add a role, copy an `<article class="entry">` block (newest first).
   - Deals and projects use `<div class="deal">` with a `.deal-meta` title; add a `.points` list underneath only if Justin wants a description.
-- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page (`index.html`, `404.html`, `events/index.html`, `events/morzine2027/index.html`, `events/e/index.html`, and `events/verify/index.html`). Redirect pages (e.g. `morzine2027/index.html`) don't need it. Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
+- **Site bar:** the header between `<!-- NAV START -->` and `<!-- NAV END -->` must be identical on every page (`index.html`, `404.html`, `events/index.html`, `events/morzine2027/index.html`, `events/e/index.html`, and `events/verify/index.html`). Redirect pages (e.g. `morzine2027/index.html`) and the standalone `hkdec26/index.html` don't have it. Its page links are root-relative and end in `/` (e.g. `/events/`), which is what the current-page matching expects. Don't hard-code the current page in the HTML.
 - **Footer:** between `<!-- FOOTER START -->` and `<!-- FOOTER END -->`, the same on every page with the site bar: `© year Justin Yeung`, then, only if the page shows photos that need credit, a small `.footer-credits` line under it. The LinkedIn link appears in the footer on About me only. The trip page uses it too, with all its photo credits in the `.footer-credits` line.
 - **Section links:** on the About me page, `<nav class="section-nav">` inside `.profile`, with links like `#experience`. On phones, `.profile` uses `display: contents` so the strip can stay pinned down the whole page. Other pages reuse `.section-nav` for their own sections; pages without a side column use `<nav class="section-nav strip" aria-label="On this page">` right after the site bar. `styles.css` sets the scroll offset for strip pages, so headings land just below the strip.
 - Use root-relative paths (`/styles.css`). To test locally, run `python3 -m http.server`.
 - **Never delete or edit `CNAME`.** Keep `.nojekyll`.
+
+### Standalone page `/hkdec26/` (HK Christmas and New Year availability)
+- A temporary page where a group of friends tick the lunches and dinners they're free for in Hong Kong, 21 Dec 2026 – 10 Jan 2027 (Hong Kong time). Justin's choice: **no site bar, nothing links to it, and it links to nothing**. It still carries `noindex, nofollow`, `no-referrer`, the standard footer, link-preview tags with its own banner (`hkdec26/og.jpg`), and loads `styles.css` and `script.js` for tokens and the footer year.
+- **Separate from the events platform:** its own private Google Sheet and Apps Script, in their own Drive folder (details in the architecture document's HK Dec 26 section). No guest list or sign-in: everyone uses **one shared private link** with a key (`?k=`), which the page saves in the browser and removes from the address bar. The key is never written in the repo. Anyone with the link can add themselves and edit any row.
+- `hkdec26/page.js` holds its own `API` constant (empty until Justin deploys the script; the page then shows "Temporarily unavailable"). `tools/check_events.py` allows the script address there as well as in `events/guest.js`.
+- **Design:** option A from the drafts, a grid of people × meals (L and D under each date) that scrolls sideways on every screen with names pinned on the left. Ticks are navy rounded squares (gold in dark mode); the row being edited has light brass shading with one brass border round the whole row; a Free row counts each meal, shaded gold, and tapping a count lists who's free. ★ marks public holidays; today is highlighted.
+- Its own styles and script are `hkdec26/page.css` and `hkdec26/page.js`, each with its own `?v=` tag. Test it by stubbing the script in Playwright with made-up names (swap the `API` line as the file loads).
+- When the trip is over, delete `hkdec26/` and its exception in `tools/check_events.py` (ask Justin first).
 
 ### Adding a sub-page
 1. Create `name/index.html`, which gives the URL `/name/`.
@@ -171,6 +179,8 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [x] Justin: copy across any RSVPs made on the old trip page after 3 Dec 2026, 14:45 (done: up to date).
 - [ ] Justin: retire the old RSVP Sheet and its script in his personal account.
 - [x] Events platform, repo side: shared guest script and sign-in, Events list from the Sheet, standard event page, Morzine switch-over, and a rewritten `tools/check_events.py`.
+- [ ] Justin: set up the `/hkdec26/` script (paste, run `setup`, deploy as a web app; steps in the architecture document) and send Claude the web app address; Claude then sets `API` in `hkdec26/page.js`. Share the private link in the group chat.
+- [ ] After the HK trip (Jan 2027): ask Justin whether to remove `/hkdec26/`, its Sheet, and its script.
 - [ ] Possible sub-pages: hobbies.
 - [ ] Optional: a headshot and a downloadable CV PDF.
 - [ ] Once HTTPS is live for yeungjustin.com, tick "Enforce HTTPS" in Settings → Pages.
@@ -209,5 +219,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-04: Trip page: the RSVP section no longer mentions a date or booking flights; after a yes it says "I’ll be in touch with more details." (text changed in the Sheet and in `page.js`). Script (in Drive): no more "active" switch for guests: removing someone means deleting their row.
 - 2026-12-04: Invite links only: email sign-in is switched off (a setting in the Sheet), and opening a personal invite link signs that device in, on as many devices as needed. Without the link, events pages ask visitors to open it. The email sign-in code stays, so it can be switched back on.
 - 2026-12-05: Events pages: opening an invite link on a device that had visited before no longer flashes "open your invite link" or loses the sign-in (a page refresh started before sign-in is now ignored).
+- 2026-12-06: Added `/hkdec26/`, a standalone availability grid for Christmas and New Year in Hong Kong (lunch and dinner, 21 Dec – 10 Jan), with no site bar or links, its own private Sheet and script, and one shared private link. Waiting for Justin to deploy the script.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

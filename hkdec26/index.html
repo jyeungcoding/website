@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Christmas &amp; New Year in Hong Kong · Who’s free</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Who’s free for lunch and dinner in Hong Kong, 21 Dec – 10 Jan.">
+  <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1424" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- Link previews (WhatsApp and others) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Justin Yeung">
+  <meta property="og:title" content="Christmas &amp; New Year in Hong Kong">
+  <meta property="og:description" content="Who’s free for lunch and dinner, 21 Dec – 10 Jan. Tick the meals you can make.">
+  <meta property="og:url" content="https://yeungjustin.com/hkdec26/">
+  <meta property="og:image" content="https://yeungjustin.com/hkdec26/og.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Christmas and New Year in Hong Kong: who’s free, 21 Dec to 10 Jan">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="/styles.css?v=20261201-8">
+  <link rel="stylesheet" href="/hkdec26/page.css?v=20261206-1">
+  <script src="/script.js?v=20261201-6" defer></script>
+  <script src="/hkdec26/page.js?v=20261206-1" defer></script>
+</head>
+<body>
+  <!-- A standalone page for a group of friends: deliberately no site bar and no links to or from the rest of the site. -->
+  <main id="main" class="page hk">
+    <p class="card-k">Hong Kong · 21 Dec – 10 Jan</p>
+    <h1>Christmas &amp; New Year</h1>
+    <p class="hk-intro">Tick the lunches and dinners you’re free for. All dates are Hong Kong time, and anyone with the link can edit any row.</p>
+
+    <p class="hk-message" id="hk-message">Loading…</p>
+
+    <div class="hk-app" id="hk-app" hidden>
+      <div class="hk-bar">
+        <label class="hk-me">Editing as
+          <select id="hk-me"></select>
+        </label>
+        <button type="button" class="hk-btn hk-btn-primary" id="hk-add-open">+ Add your name</button>
+        <form class="hk-add" id="hk-add" hidden>
+          <label class="hk-sr" for="hk-add-name">Your name</label>
+          <input id="hk-add-name" type="text" maxlength="30" autocomplete="given-name" placeholder="Your name">
+          <button type="submit" class="hk-btn hk-btn-primary">Add</button>
+          <button type="button" class="hk-btn" id="hk-add-cancel">Cancel</button>
+        </form>
+        <span class="hk-tools" id="hk-tools">
+          <button type="button" class="hk-link" id="hk-rename">Rename</button>
+          <button type="button" class="hk-link" id="hk-remove">Remove</button>
+        </span>
+      </div>
+
+      <div class="hk-scroll" id="hk-scroll" tabindex="0" aria-label="Availability grid, scrolls sideways">
+        <table class="hk-grid" id="hk-grid"></table>
+      </div>
+
+      <p class="hk-who" id="hk-who" aria-live="polite">Tap a number in the Free row to see who’s free.</p>
+      <p class="hk-legend"><span class="hk-key hk-key-free"></span> Free <span class="hk-key hk-key-mine"></span> Your row <span class="hk-star">★</span> Public holiday</p>
+    </div>
+
+    <p class="hk-status" id="hk-status" role="status"></p>
+  </main>
+
+  <!-- FOOTER START -->
+  <footer class="site-footer">
+    <div class="footer-main">
+      <p>© <span class="year">2026</span> Justin Yeung</p>
+    </div>
+  </footer>
+  <!-- FOOTER END -->
+</body>
+</html>

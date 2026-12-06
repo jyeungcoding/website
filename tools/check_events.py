@@ -58,8 +58,10 @@ def main():
         errors.append("events/guest.js: can't find the API constant")
     elif m.group(1) and not re.fullmatch(r"https://script\.google\.com/macros/s/[\w-]+/exec", m.group(1)):
         errors.append("events/guest.js: API must be empty or an Apps Script web app address")
+    # /hkdec26/ is a separate page with its own Sheet and script, so it may name its own address.
+    allowed = {EVENTS / "guest.js", ROOT / "hkdec26" / "page.js"}
     for f in ROOT.rglob("*"):
-        if f.suffix in (".js", ".html") and f != EVENTS / "guest.js" and "script.google.com" in f.read_text(encoding="utf-8", errors="ignore"):
+        if f.suffix in (".js", ".html") and f not in allowed and "script.google.com" in f.read_text(encoding="utf-8", errors="ignore"):
             errors.append(f"{f.relative_to(ROOT)}: the backend address belongs only in events/guest.js")
 
     if errors:
