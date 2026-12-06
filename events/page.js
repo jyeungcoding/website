@@ -14,6 +14,8 @@
   var cards = [];
 
   var FILTERS = ['when', 'type'], DEFAULTS = { when: 'upcoming', type: 'all' };
+  // Bump when a thumbnail in events/img/ changes, so browsers fetch the new one.
+  var THUMBS_V = '2';
   var state = { when: DEFAULTS.when, type: DEFAULTS.type, q: '' };
   var url = new URLSearchParams(location.search);
   FILTERS.forEach(function (k) { if (url.get(k)) state[k] = url.get(k).toLowerCase(); });
@@ -32,7 +34,7 @@
     a.dataset.start = e.start; a.dataset.end = e.end || e.start;
     var img = G.el('img', 'event-thumb');
     img.alt = ''; img.width = 800; img.height = 500; img.loading = 'lazy';
-    img.src = '/events/img/' + encodeURIComponent(pageId(e)) + '.jpg';
+    img.src = '/events/img/' + encodeURIComponent(pageId(e)) + '.jpg?v=' + THUMBS_V;
     img.addEventListener('error', function () { if (img.src.indexOf('default.jpg') < 0) img.src = '/events/img/default.jpg'; });
     a.appendChild(img);
     var body = G.el('div', 'event-body');
