@@ -115,8 +115,9 @@
   // ---- The night: itinerary groups are times ("21:55"), sorted through midnight ----
   // Media for each part, matched by the label of the group's first row. Credits are in the footer.
   var MEDIA = {
-    Meet: ['video', 'pier.mp4', 'pier.jpg', 'Walking along the waterfront to the pier at Causeway Bay Typhoon Shelter'],
-    Boat: ['img', 'boat.jpg', '', 'Fireworks over the yachts in Causeway Bay Typhoon Shelter'],
+    Meet: ['img', 'pier.jpg', '', 'Sampans moored at the pier in Causeway Bay Typhoon Shelter'],
+    Boat: ['img', 'yachts.jpg', '', 'Yachts moored in Causeway Bay Typhoon Shelter'],
+    Fireworks: ['img', 'fireworks.jpg', '', 'Fireworks over the yachts in Causeway Bay Typhoon Shelter'],
     Transfer: ['img', 'lkf.jpg', '', 'Crowds and police barriers on D’Aguilar Street in Lan Kwai Fong at night'],
     Club: ['img', 'upper.jpg', '', 'D’Aguilar Street at night, by California Tower in Lan Kwai Fong']
   };
@@ -186,7 +187,29 @@
       body.appendChild(links); card.appendChild(body);
       box.appendChild(card);
     });
+    if (box.children.length) box.appendChild(walks());
     showSection('getting-there', box.children.length > 0);
+  }
+
+  // The walk to the pier, filmed at night and by day: plays only when tapped.
+  var WALKS = [
+    ['walk-night', 'At night', 'Walking along the waterfront to the pier at night'],
+    ['walk-day', 'By day', 'Walking along the waterfront to the pier by day']
+  ];
+  function walks() {
+    var card = G.el('div', 'card walks'), body = G.el('div', 'walks-body'), row = G.el('div', 'walks-row');
+    body.appendChild(G.el('h3', 'map-name', 'The walk to the pier'));
+    body.appendChild(G.el('p', 'map-addr', 'Along the waterfront of the typhoon shelter, filmed at night and by day.'));
+    card.appendChild(body);
+    WALKS.forEach(function (w) {
+      var fig = G.el('figure'), v = G.el('video');
+      v.muted = true; v.playsInline = true; v.controls = true; v.preload = 'none';
+      v.poster = IMG + w[0] + '.jpg'; v.src = IMG + w[0] + '.mp4'; v.setAttribute('aria-label', w[2]);
+      fig.appendChild(v); fig.appendChild(G.el('figcaption', '', w[1]));
+      row.appendChild(fig);
+    });
+    card.appendChild(row);
+    return card;
   }
 
   // ---- Good to know: the dress code, then costs (the club's total and the boat's items) ----

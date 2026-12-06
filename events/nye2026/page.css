@@ -22,12 +22,12 @@
 .ring2 .fill.inner{stroke:var(--ring-inner)}
 .ring2 .track.inner{stroke:var(--ring-inner-track)}
 .ring2 .ring-txt{gap:4px}
-.ring2 .ring-row{display:flex;align-items:baseline;gap:5px}
-.ring2 .ring-row b{font:600 22px/1 var(--serif);color:var(--ink)}
-.ring2 .ring-row span{margin:0;font-size:9px}
-.ring2 .ring-row i{width:7px;height:7px;border-radius:2px;flex:none;align-self:center;background:var(--accent)}
+.ring2 .ring-row{display:flex;align-items:baseline;gap:4px}
+.ring2 .ring-row b{font:600 19px/1 var(--serif);color:var(--ink)}
+.ring2 .ring-row span{margin:0;font-size:8px}
+.ring2 .ring-row i{width:6px;height:6px;border-radius:2px;flex:none;align-self:center;background:var(--accent)}
 .ring2 .ring-row.club i{background:var(--ring-inner)}
-.ring2 .ring-row b.word{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ring2 .ring-row b.word{font:500 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 
 /* ===== The night: hours instead of dates, and video in the photo frame ===== */
 .dnum small{font-size:.4em;font-weight:400;margin-left:4px;letter-spacing:.04em}
@@ -43,6 +43,12 @@
 .map-links{display:flex;flex-wrap:wrap;gap:8px}
 .map-links a{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;font:600 14px/1 var(--sans);color:var(--ink);text-decoration:none;transition:border-color .15s,color .15s}
 .map-links a:hover{border-color:var(--accent);color:var(--accent)}
+.walks{grid-column:1/-1;display:flex;align-items:center;gap:28px;padding:22px}
+.walks-body{flex:1;padding-left:4px}
+.walks-row{display:flex;gap:14px}
+.walks figure{margin:0;width:200px}
+.walks video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:var(--navy)}
+.walks figcaption{margin-top:8px;font:500 10px/1.25 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* ===== Good to know ===== */
 .info.two{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start}
@@ -71,9 +77,10 @@
  /* Phones and tablets: a squarer clip fills the band above the pass card and fades out at its foot */
  .hero-video{bottom:auto;height:auto;aspect-ratio:4/3;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
  .ring2{width:112px;height:112px}
- .ring2 .ring-row b{font-size:17px}.ring2 .ring-row span{font-size:7.5px}.ring2 .ring-txt{gap:2px}
+ .ring2 .ring-row b{font-size:15px}.ring2 .ring-row b.word{font-size:7.5px}.ring2 .ring-row span{font-size:6.5px}.ring2 .ring-row{gap:3px}.ring2 .ring-txt{gap:2px}
  .maps,.info.two{grid-template-columns:1fr}
+ .walks{flex-direction:column;align-items:stretch;gap:16px;padding:18px}.walks-body{padding:0}.walks figure{flex:1;width:auto}
  .info.two .costs{grid-template-columns:1fr}
  .info.two .items li{grid-template-columns:1fr auto}
 }
-@media (max-width:360px){.ring2{width:96px;height:96px}.ring2 .ring-row b{font-size:15px}.ring2 .ring-row i{display:none}}
+@media (max-width:360px){.ring2{width:96px;height:96px}.ring2 .ring-row b{font-size:13px}.ring2 .ring-row b.word{font-size:7px}.ring2 .ring-row i{display:none}}
