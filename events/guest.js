@@ -734,14 +734,14 @@
     return wrap;
   }
 
-  // ---- Who's going: "Sam", "Alex (Sam’s guest)" ----
+  // ---- Who's going: each guest, then their plus one (an outlined bubble, name only) ----
   function going(node, list) {
     clear(node);
     var ul = el('ul', 'g-going');
     (list || []).forEach(function (g) {
       if (!g.name) return;
       ul.appendChild(el('li', '', g.name));
-      if (g.plus_one) ul.appendChild(el('li', 'g-plus', g.plus_one + ' (' + g.name.split(' ')[0] + '’s guest)'));
+      if (g.plus_one) ul.appendChild(el('li', 'g-plus', g.plus_one));
     });
     node.appendChild(ul);
     return ul.children.length;
