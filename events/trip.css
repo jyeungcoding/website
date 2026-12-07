@@ -139,6 +139,9 @@ section{padding:40px 0 56px}
 .rsvp .g-flash{border-radius:10px;background:var(--navy-raised);color:var(--on-navy)}
 .rsvp .g-btn{justify-self:stretch;border-radius:10px;padding:16px}
 .rsvp .g-link{color:var(--gold)}
+.rsvp .g-summary b{color:var(--gold)}
+.rsvp .g-locked{padding:14px 16px;border:1px solid var(--navy-line);border-radius:10px}
+.rsvp .g-locked p:not(.g-legend){color:var(--on-navy)}
 .rsvp .g-who{margin:0 0 16px;color:var(--navy-soft)}
 .rsvp .g-who b{color:var(--on-navy)}
 .who-going{margin-top:26px;padding-top:22px;border-top:1px solid var(--navy-line)}

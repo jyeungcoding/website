@@ -37,12 +37,20 @@
   // Resolves with the reply ({ok: true, ...} or {ok: false, error}). Rejects with an error whose
   // `unavailable` is true when the script isn't set up, can't be reached, or crashes.
   function unavailable() { var e = new Error('unavailable'); e.unavailable = true; return e; }
-  function call(action, data) {
+  // `event` calls wait while an RSVP left over from a closed page is being sent again (see RSVPs below).
+  function call(action, data, keep) {
+    if (action === 'event' && replaying) return replaying.then(function () { return send(action, data, keep); });
+    return send(action, data, keep);
+  }
+  // `keep`: send with keepalive, so the browser finishes sending the request even if the page is closed.
+  function send(action, data, keep) {
     if (!API) return Promise.reject(unavailable());
     var body = { action: action };
     Object.keys(data || {}).forEach(function (k) { body[k] = data[k]; });
     // Plain text, so the browser doesn't send a CORS preflight, which Apps Script can't answer.
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    function go(k) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: k }); }
+    // A browser that refuses keepalive gets an ordinary request (an RSVP sent twice simply saves the same reply).
+    return go(!!keep).catch(function (e) { if (keep) return go(false); throw e; })
       .then(function (r) { return r.json(); }, function () { throw unavailable(); })
       .then(function (r) {
         if (!r || typeof r !== 'object' || r.error === 'server_error') throw unavailable();
@@ -318,6 +326,52 @@
     node.appendChild(p);
   }
 
+  // ---- Sending RSVPs, even if the page is closed straight after ----
+  // Each RSVP is sent with keepalive and also kept in this browser until the script answers. If the page was closed
+  // before then, the next visit to any events page checks the Sheet and sends it again, unless the Sheet already
+  // has it or a newer reply (e.g. from another device). Closing the page while sending also asks the guest to wait.
+  var PENDING = 'yj-pending', sending = 0, replaying = null;
+  function pendingRsvps() { try { return JSON.parse(get(PENDING)) || {}; } catch (e) { return {}; } }
+  function setPending(id, item) {
+    var p = pendingRsvps();
+    if (item) p[id] = item; else delete p[id];
+    set(PENDING, Object.keys(p).length ? JSON.stringify(p) : '');
+  }
+  window.addEventListener('beforeunload', function (e) { if (sending) { e.preventDefault(); e.returnValue = ''; } });
+  function sendRsvp(data) {
+    setPending(data.event, { at: Date.now(), data: data });
+    sending++;
+    return send('rsvp', data, true).then(function (r) {
+      sending--;
+      if (r.ok || r.error !== 'signed_out') setPending(data.event, null);
+      return r;
+    }, function (e) { sending--; throw e; });
+  }
+  function sameRsvp(m, d) {
+    if (!(m.response === d.response || (m.response === 'waitlist' && d.response === 'yes'))) return false;
+    if (d.response === 'no') return true;
+    var a = m.answers || {};
+    return (m.plus_one_name || '') === (d.plus_one_name || '') && (m.note || '') === (d.note || '') &&
+      Object.keys(d.answers || {}).every(function (q) { return a[q] === d.answers[q]; });
+  }
+  function replay() {
+    var p = pendingRsvps(), k = key(), ids = Object.keys(p);
+    if (!ids.length) return null;
+    return ids.reduce(function (chain, id) {
+      return chain.then(function () {
+        var item = p[id], d = item && item.data;
+        if (!d || d.key !== k || !(Date.now() - item.at < 3 * 864e5)) return;
+        return send('event', { id: id, key: k }).then(function (r) {
+          var m = r.ok && r.viewer && r.viewer.invited ? r.rsvp : undefined;
+          if (m === undefined || (m && sameRsvp(m, d))) return;
+          if (m && Date.parse(m.updated_at) > item.at + 120000) return; // changed since, elsewhere
+          return send('rsvp', d, true);
+        });
+      }).catch(function () { /* tried once: give up */ }).then(function () { setPending(id, null); });
+    }, Promise.resolve());
+  }
+  if (key()) replaying = replay();
+
   // ---- RSVP form ----
   // Renders the RSVP for an invited guest into `node` from an `event` reply. A page may show several (one per event).
   // opts: {finalNote (text for "a yes is final"), goingTitle(name), goingNote (added after "You’re down as coming."),
@@ -440,18 +494,19 @@
           else if (part.dataset.required && !missing) missing = part;
         });
         if (missing) return problem(missing, message('answer_required'));
-        btn.disabled = true; var label = btn.textContent; btn.textContent = 'Sending…';
-        call('rsvp', data).then(function (res) {
-          btn.disabled = false; btn.textContent = label;
+        var busy = sendingState(f, btn);
+        sendRsvp(data).then(function (res) {
           if (res.ok) {
+            busy.saved();
             flashNext[r.event.id] = res.response === 'no' ? 'Thanks for letting me know. If your plans change, you can still say yes while there’s room.'
               : res.response === 'waitlist' && data.response === 'yes' ? 'Sorry, the last spots have just gone, so you’re on the waitlist.' : '';
             return opts.onSaved && opts.onSaved(res);
           }
+          busy.done();
           if (res.error === 'signed_out') return opts.onSignedOut && opts.onSignedOut();
           var part = res.question && f.querySelector('[data-question="' + res.question + '"]');
           problem(part, message(res.error));
-        }, function () { btn.disabled = false; btn.textContent = label; problem(null, message('unavailable')); });
+        }, function () { busy.done(); problem(null, message('unavailable')); });
       });
       function problem(part, text) {
         msg.textContent = text; msg.hidden = false;
@@ -459,6 +514,203 @@
       }
       node.appendChild(f);
     }
+  }
+
+  // ---- One RSVP form for several linked events (e.g. a boat and a club on one page) ----
+  // `list`: one entry per event the guest is invited to, in order: {reply (the `event` reply), name ("The boat"),
+  // closedTitle, closedNote (shown while its RSVPs aren't open), finalNote}. Each event gets its own Yes / Yes, plus one / No;
+  // the plus one's name and the notes are asked once and sent with each. One button saves a separate RSVP per event.
+  // opts: {goingTitle(name, names of the parts they're going to), goingNote, onSaved(), onSignedOut()}.
+  function rsvpAll(node, list, opts) {
+    opts = opts || {};
+    clear(node);
+    var name = '', flash = flashNext.all || ''; delete flashNext.all;
+    var parts = list.map(function (p, i) {
+      var r = p.reply, me = r.rsvp, spots = r.spots || {};
+      if (!name && r.viewer) name = r.viewer.name || '';
+      var closed = r.event.status !== 'open', final = !!(r.rules && r.rules.yes_is_final);
+      var room = me && me.response === 'waitlist' && spots.left >= (me.plus_one_name ? 2 : 1);
+      return { i: i, p: p, r: r, me: me, spots: spots, id: r.event.id, closed: closed, final: final, room: room,
+        plusAllowed: !!(r.invite && r.invite.plus_one_allowed),
+        locked: closed || (final && !!me && me.response === 'yes'),
+        open: !closed && (!me || room) };
+    });
+    var lead = function (pt) { return pt.p.name; };
+    function line(pt) {
+      var m = pt.me;
+      if (m && m.response === 'yes') return 'You’re going' + (m.plus_one_name ? ', with ' + m.plus_one_name : '') + '.';
+      if (m && m.response === 'waitlist') return pt.room ? 'A spot has opened up since you joined the waitlist.' : 'You’re on the waitlist. I’ll let you know if a spot opens up.';
+      if (m && m.response === 'no') return 'You can’t make it.';
+      if (pt.closed) return pt.p.closedNote || pt.p.closedTitle || 'RSVPs are closed.';
+      return '';
+    }
+
+    // Everything answered (or not open yet): a summary, with "Change your reply" while anything can still change.
+    if (!parts.some(function (pt) { return pt.open; })) return summary();
+    showForm();
+
+    function summary() {
+      var going = parts.filter(function (pt) { return pt.me && pt.me.response === 'yes'; });
+      var title = !parts.some(function (pt) { return pt.me; }) ? parts[0].p.closedTitle || 'RSVPs are closed.'
+        : going.length ? (opts.goingTitle ? opts.goingTitle(name, going.map(lead)) : 'You’re going, ' + name + '!')
+        : parts.some(function (pt) { return pt.me && pt.me.response === 'waitlist'; }) ? 'You’re on the waitlist, ' + name + '.'
+        : 'Thanks for letting me know, ' + name + '.';
+      var b = notice(node, title, null);
+      b.classList.add('g-done');
+      if (flash) b.appendChild(el('p', '', flash));
+      var ul = el('ul', 'g-summary');
+      parts.forEach(function (pt) { var li = el('li'); li.appendChild(el('b', '', pt.p.name)); li.appendChild(el('span', '', line(pt))); ul.appendChild(li); });
+      b.appendChild(ul);
+      if (going.length && opts.goingNote) b.appendChild(el('p', '', opts.goingNote));
+      if (parts.some(function (pt) { return !pt.locked; })) {
+        var a = el('button', 'g-link', 'Change your reply'); a.type = 'button';
+        a.addEventListener('click', function () { flash = ''; showForm(); });
+        b.appendChild(a);
+      }
+    }
+
+    function showForm() {
+      clear(node);
+      var f = el('form', 'g-form g-rsvp g-rsvp-all');
+      f.noValidate = true;
+      if (flash) f.appendChild(el('p', 'g-flash', flash));
+      var plusOne = '';
+      parts.forEach(function (pt) {
+        var m = pt.me;
+        if (m && m.plus_one_name && !plusOne) plusOne = m.plus_one_name;
+        if (pt.locked) {
+          var box = el('div', 'g-locked');
+          box.appendChild(el('p', 'g-legend', pt.p.name));
+          box.appendChild(el('p', '', line(pt) || 'RSVPs are closed.'));
+          f.appendChild(box);
+          return;
+        }
+        var note = pt.room ? 'A spot has opened up since you joined the waitlist. Grab it while it’s there!'
+          : pt.spots.full && !(m && m.response === 'yes') ? 'All spots are taken. Say yes to join the waitlist, and I’ll let you know if one opens up.' : '';
+        var answers = [['yes', 'Yes']].concat(pt.plusAllowed ? [['plus', 'Yes, plus one']] : []).concat([['no', 'No']]);
+        var current = m && m.response === 'no' ? 'no' : m && m.plus_one_name && pt.plusAllowed ? 'plus' : 'yes';
+        var noRoom = pt.spots.left === 1;
+        if (noRoom && current === 'plus') current = 'yes';
+        var fs = choice('answer-' + pt.i, pt.p.name, answers, current, noRoom ? 'plus' : '', pt.id);
+        fs.dataset.part = pt.i;
+        f.appendChild(fs);
+        if (note) { var n = el('p', 'g-hint', note); f.appendChild(n); }
+        if (pt.plusAllowed && noRoom) f.appendChild(el('p', 'g-hint', 'Only one spot left, so there’s no room for a plus one.'));
+        // The event's own questions, for the guest and (where asked) their plus one.
+        var given = (m && m.answers) || {};
+        (pt.r.questions || []).forEach(function (q) {
+          [['', 'Your '], ['plus_one.', 'Your plus one’s ']].forEach(function (who) {
+            if (who[0] && !q.ask_plus_one) return;
+            var qid = who[0] + q.id, label = pt.p.name + ': ' + who[1] + q.label.charAt(0).toLowerCase() + q.label.slice(1), part;
+            if (q.type === 'text') {
+              var input = el('input', 'g-input'); input.maxLength = 200; input.value = given[qid] || '';
+              part = textField(label, input);
+            } else {
+              var o2 = q.type === 'yesno' ? [['yes', 'Yes'], ['no', 'No']] : q.options.map(function (o) { return [o, o]; });
+              part = choice(qid, label, o2, given[qid] || '', '', pt.id);
+            }
+            part.dataset.question = qid; part.dataset.of = pt.i;
+            part.dataset.required = q.required ? '1' : '';
+            part.dataset.when = who[0] ? 'plus' : 'yes';
+            f.appendChild(part);
+          });
+        });
+      });
+      var live = parts.filter(function (pt) { return !pt.locked; });
+
+      var plusName = el('input', 'g-input'); plusName.maxLength = 60; plusName.autocomplete = 'off'; plusName.value = plusOne;
+      var plusField = textField('Your plus one’s name', plusName);
+      f.appendChild(plusField);
+
+      var notes = el('textarea', 'g-input g-notes'); notes.maxLength = 500; notes.placeholder = 'Anything I should know?';
+      notes.value = (parts.filter(function (pt) { return pt.me && pt.me.note; })[0] || { me: {} }).me.note || '';
+      f.appendChild(textField('Notes', notes));
+
+      var finalPart = live.filter(function (pt) { return pt.final; })[0];
+      var finalHint = el('p', 'g-hint', (finalPart && finalPart.p.finalNote) || 'A yes is final.');
+      if (finalPart) f.appendChild(finalHint);
+
+      var msg = el('p', 'g-msg'); msg.setAttribute('role', 'alert'); msg.hidden = true;
+      var btn = el('button', 'g-btn'); btn.type = 'submit';
+      f.appendChild(msg); f.appendChild(btn);
+
+      function answer(pt) { var c = f.querySelector('input[name="answer-' + pt.i + '"]:checked'); return c ? c.value : 'yes'; }
+      function update() {
+        var a = {};
+        live.forEach(function (pt) { a[pt.i] = answer(pt); });
+        Array.prototype.forEach.call(f.querySelectorAll('[data-of]'), function (x) {
+          var v = a[x.dataset.of];
+          x.hidden = x.dataset.when === 'plus' ? v !== 'plus' : v === 'no';
+        });
+        plusField.hidden = !live.some(function (pt) { return a[pt.i] === 'plus'; });
+        finalHint.hidden = !live.some(function (pt) { return pt.final && a[pt.i] !== 'no'; });
+        var yes = live.filter(function (pt) { return a[pt.i] !== 'no'; });
+        btn.textContent = yes.length && yes.every(function (pt) { return pt.spots.full && !(pt.me && pt.me.response === 'yes'); }) ? 'Join the waitlist' : 'Send RSVP';
+        msg.hidden = true;
+        f.querySelectorAll('.g-missing').forEach(function (x) { x.classList.remove('g-missing'); });
+      }
+      f.addEventListener('change', update);
+      update();
+
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (btn.disabled || !live.length) return;
+        var requests = [], missing = null;
+        live.forEach(function (pt) {
+          var a = answer(pt), data = { key: key(), event: pt.id, response: a === 'no' ? 'no' : 'yes', answers: {}, note: notes.value.trim() };
+          if (a === 'plus') data.plus_one_name = plusName.value.trim();
+          Array.prototype.forEach.call(f.querySelectorAll('[data-of="' + pt.i + '"]'), function (part) {
+            if (part.hidden) return;
+            var picked = part.querySelector('input:checked') || part.querySelector('input[type=text], input:not([type])');
+            var v = picked ? (picked.type === 'radio' ? picked.value : picked.value.trim()) : '';
+            if (v) data.answers[part.dataset.question] = v;
+            else if (part.dataset.required && !missing) missing = part;
+          });
+          requests.push({ pt: pt, data: data });
+        });
+        if (!plusField.hidden && !plusName.value.trim()) return problem(plusField, 'Please add your plus one’s name.');
+        if (missing) return problem(missing, message('answer_required'));
+        var busy = sendingState(f, btn);
+        // Sent together; each is saved (or not) on its own.
+        Promise.all(requests.map(function (q) {
+          return sendRsvp(q.data).then(function (res) { q.res = res; }, function () { q.res = { ok: false, error: 'unavailable' }; });
+        })).then(function () {
+          if (requests.some(function (q) { return q.res.error === 'signed_out'; })) { busy.done(); return opts.onSignedOut && opts.onSignedOut(); }
+          var failed = requests.filter(function (q) { return !q.res.ok; });
+          if (failed.length === requests.length) {
+            busy.done();
+            var q0 = failed[0], part = q0.res.question && f.querySelector('[data-of="' + q0.pt.i + '"][data-question="' + q0.res.question + '"]');
+            return problem(part, (requests.length > 1 ? q0.pt.p.name + ': ' : '') + message(q0.res.error));
+          }
+          busy.saved();
+          var notes2 = [];
+          if (requests.every(function (q) { return q.data.response === 'no'; })) notes2.push('Thanks for letting me know. If your plans change, you can still say yes while there’s room.');
+          requests.forEach(function (q) {
+            if (q.res.ok && q.res.response === 'waitlist' && q.data.response === 'yes') notes2.push('Sorry, the last spots for ' + q.pt.p.name.replace(/^The /, 'the ') + ' have just gone, so you’re on the waitlist.');
+          });
+          failed.forEach(function (q) { notes2.push(q.pt.p.name + ': your reply wasn’t saved. ' + message(q.res.error) + ' Please try that part again.'); });
+          flashNext.all = notes2.join(' ');
+          if (opts.onSaved) opts.onSaved();
+        });
+      });
+      function problem(part, text) {
+        msg.textContent = text; msg.hidden = false;
+        if (part) { part.classList.add('g-missing'); var i = part.querySelector('input, textarea'); if (i) i.focus(); }
+      }
+      node.appendChild(f);
+    }
+  }
+
+  // The send button while an RSVP is on its way: "Sending…" and a note to keep the page open, then
+  // "Saved ✓" until the page refreshes (or back to normal if it failed).
+  function sendingState(f, btn) {
+    var label = btn.textContent, wait = el('p', 'g-hint g-wait', 'Saving your reply. Please keep this page open.');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    f.appendChild(wait);
+    return {
+      saved: function () { btn.textContent = 'Saved ✓'; wait.textContent = 'Saved. Updating the page…'; },
+      done: function () { btn.disabled = false; btn.textContent = label; if (wait.parentNode) wait.parentNode.removeChild(wait); }
+    };
   }
 
   // A row of segmented radio buttons. `scope` (e.g. the event's ID) keeps ids unique when a page has several forms.
@@ -522,7 +774,7 @@
     inviteName: function () { return get(INVITE_NAME, session); },
     useInvite: function (code) { set(INVITE, code, session); },
     cached: cached, cache: cache,
-    signin: signin, whoami: whoami, rsvp: rsvp, going: going, totals: totals,
+    signin: signin, whoami: whoami, rsvp: rsvp, rsvpAll: rsvpAll, going: going, totals: totals,
     notice: notice, UNAVAILABLE: UNAVAILABLE, message: message,
     el: el, text: text, clear: clear, safeUrl: safeUrl, external: external,
     rows: rows, row: row, groups: groups, dates: dates, daysUntil: daysUntil,

@@ -24,11 +24,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/styles.css?v=20261201-8">
 <script src="/script.js?v=20261201-6" defer></script>
-<link rel="stylesheet" href="/events/guest.css?v=20261203-1">
-<link rel="stylesheet" href="/events/trip.css?v=20261206-1">
-<link rel="stylesheet" href="/events/nye2026/page.css?v=20261206-5">
-<script src="/events/guest.js?v=20261206-1" defer></script>
-<script src="/events/nye2026/page.js?v=20261207-1" defer></script>
+<link rel="stylesheet" href="/events/guest.css?v=20261207-1">
+<link rel="stylesheet" href="/events/trip.css?v=20261207-1">
+<link rel="stylesheet" href="/events/nye2026/page.css?v=20261207-1">
+<script src="/events/guest.js?v=20261207-1" defer></script>
+<script src="/events/nye2026/page.js?v=20261207-2" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -128,7 +128,7 @@
     </div>
   </section>
 
-  <!-- ===== RSVP: sign-in, then a form for the boat and one for the club (both from /events/guest.js) ===== -->
+  <!-- ===== RSVP: sign-in, then one form for the boat and the club (both from /events/guest.js) ===== -->
   <section id="rsvp">
     <div class="rsvp">
       <div>
@@ -154,8 +154,7 @@
       <div aria-live="polite">
         <div data-slot="who"></div>
         <div data-slot="guest"><div class="g-notice"><p>Loading…</p></div></div>
-        <div class="rsvp-part" data-part="boat" hidden><p class="part-kick">Part one · The boat</p><div data-slot="form-boat"></div></div>
-        <div class="rsvp-part" data-part="club" hidden><p class="part-kick">Part two · The club</p><div data-slot="form-club"></div></div>
+        <div data-slot="form" hidden></div>
       </div>
     </div>
   </section>

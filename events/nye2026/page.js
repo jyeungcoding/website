@@ -293,6 +293,7 @@
     // Not signed in, or opened someone's personal invite link: sign in (the panel claims the invite first).
     if (!boat.viewer || G.invite()) {
       info.hidden = true; G.clear(who); showPart('boat', false); showPart('club', false); box.hidden = false;
+      G.clear(slot('form')).hidden = true;
       showSection('rsvp', true);
       title.textContent = 'Are you in?';
       cta('RSVP now →');
@@ -309,7 +310,7 @@
     }
     box.dataset.mode = ''; G.clear(box); box.hidden = true;
     // Signed in but invited to neither: no RSVP section.
-    if (!onBoat && !onClub) { showSection('rsvp', false); cta(''); return; }
+    if (!onBoat && !onClub) { showSection('rsvp', false); cta(''); G.clear(slot('form')).hidden = true; return; }
 
     showSection('rsvp', true);
     info.hidden = false;
@@ -320,8 +321,9 @@
     var intro = G.row(boat, 'rsvp', 'Intro');
     G.text(slot('rsvp-intro'), onBoat && intro ? intro.text : ''); slot('rsvp-intro').hidden = !(onBoat && intro);
 
-    var anyGoing = false;
-    [['boat', boat, onBoat], ['club', club, onClub]].forEach(function (p) {
+    // One form for both parts: each has its own Yes / Yes, plus one / No, and one button saves both.
+    var anyGoing = false, list = [];
+    [['boat', boat, onBoat, 'The boat'], ['club', club, onClub, 'The club']].forEach(function (p) {
       var k = p[0], r = p[1], on = p[2];
       showPart(k, on);
       var g = slot('going-' + k);
@@ -330,14 +332,17 @@
       if (!on) return;
       renderBar(k, spotsOf(r));
       var opens = G.row(r, 'rsvp', 'Opens'), finalRow = G.row(r, 'rsvp', 'Yes is final');
-      G.rsvp(slot('form-' + k), r, {
-        finalNote: finalRow && finalRow.text,
-        goingTitle: function (name) { return k === 'boat' ? 'See you on the boat, ' + name + '!' : 'See you at the club, ' + name + '!'; },
-        goingNote: 'I’ll be in touch with more details.',
-        closedTitle: k === 'club' ? 'Club RSVPs open soon' : '',
-        closedNote: opens ? opens.text : 'I’ll message you when they do.',
-        onSaved: load, onSignedOut: load
-      });
+      list.push({ reply: r, name: p[3], finalNote: finalRow && finalRow.text,
+        closedTitle: k === 'club' ? 'Club RSVPs open soon' : '', closedNote: opens ? opens.text : 'I’ll message you when they do.' });
+    });
+    slot('form').hidden = false;
+    G.rsvpAll(slot('form'), list, {
+      goingTitle: function (name, parts) {
+        var where = parts.map(function (n) { return n === 'The boat' ? 'on the boat' : 'at the club'; }).join(' and ');
+        return 'See you ' + where + ', ' + name + '!';
+      },
+      goingNote: 'I’ll be in touch with more details.',
+      onSaved: load, onSignedOut: load
     });
     slot('going').hidden = !anyGoing;
     G.whoami(who, (boat.viewer || club.viewer).name, load);

@@ -70,9 +70,6 @@
 .meter.bar{background:var(--navy-line);border-radius:5px;overflow:hidden}
 .meter.bar i.on{height:10px;border-radius:5px}
 .who-going>div+div{margin-top:20px}
-.rsvp-part+.rsvp-part{margin-top:28px}
-.part-kick{margin:0 0 12px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
-.rsvp .part-kick{color:var(--gold)}
 
 @media (max-width:900px){
  .nye-hero{min-height:0;background:var(--navy)}

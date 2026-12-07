@@ -55,6 +55,12 @@
 .g-seg input:disabled + label { opacity: .4; cursor: not-allowed; }
 .g-missing .g-input, .g-missing label { border-color: var(--accent); }
 
+/* --- One form for several linked events: the summary of replies, and a part that can't change now --- */
+.g-summary { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.g-summary li { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; font-size: 15px; }
+.g-summary b { font-weight: 600; color: var(--ink); }
+.g-locked p { margin: 0; font-size: 15px; }
+
 /* --- Who's going and answer totals --- */
 .g-going { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .g-going li { font-size: 14px; padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
