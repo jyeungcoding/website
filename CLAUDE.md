@@ -254,6 +254,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-06: NYE: the link-preview banner and description now read "Drinks on the water in Causeway Bay, then Lan Kwai Fong till sunrise" (kicker "Party · Hong Kong").
 - 2026-12-07: NYE: Upper's website removed from Resources (in the Sheet and the page's fallback).
 - 2026-12-07: About me: the line under the name now reads "Bain & Company"; removed the Macro Hive and Fountainhead Partners internships from Experience.
-- 2026-12-07: Events pages: the "Hi NAME, you’re invited…" greeting now shows only to signed-in, invited guests, on the trip page and the standard event page.
+- 2026-12-07: Events pages: the "Hi NAME, you’re invited…" greeting now shows only to signed-in, invited guests, on the trip page, the NYE page, and the standard event page.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.

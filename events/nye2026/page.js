@@ -88,17 +88,18 @@
   renderRing({ state: 'limited' }, { state: 'limited' });
 
   // ---- Header and facts (from the boat event) ----
+  // The greeting is only for signed-in guests invited to the boat or the club.
   function nameFor(boat, club) {
     var v = (boat && boat.viewer) || (club && club.viewer);
-    if (!v) return G.inviteName();
+    if (!v) return '';
     return (boat && boat.viewer && boat.viewer.invited) || (club && club.viewer && club.viewer.invited) ? v.name : '';
   }
   function renderHeader(boat, club) {
     var kicker = G.row(boat, 'header', 'Kicker'), greeting = G.row(boat, 'header', 'Greeting'), intro = G.row(boat, 'header', 'Intro');
     if (kicker) slot('kicker').textContent = kicker.text;
-    var hello = greeting ? greeting.text : 'Hi, you’re invited to celebrate NYE.', name = nameFor(boat, club);
-    if (name) hello = hello.replace(/^Hi\b/, 'Hi ' + name);
-    slot('greeting').textContent = hello;
+    var name = nameFor(boat, club);
+    var hello = name ? (greeting ? greeting.text : 'Hi, you’re invited to celebrate NYE.').replace(/^Hi\b/, 'Hi ' + name) : '';
+    slot('greeting').textContent = hello; slot('greeting').hidden = !hello;
     if (intro) G.text(slot('intro'), intro.text);
     var facts = G.rows(boat, 'facts');
     if (facts.length) {
@@ -302,7 +303,6 @@
         title: 'Sign in to see the plan and RSVP',
         intro: 'Open the personal link Justin sent you for the plan and to RSVP, or sign in with your email if you’ve signed in before.',
         onDone: function () { box.dataset.mode = ''; load(); },
-        onName: function () { renderHeader(boat, club); },
         onUnavailable: unavailable
       });
       return;
