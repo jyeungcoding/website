@@ -33,10 +33,8 @@
     var kicker = G.row(r, 'header', 'Kicker'), greeting = G.row(r, 'header', 'Greeting'), intro = G.row(r, 'header', 'Intro');
     slot('kicker').textContent = kicker ? kicker.text : [e.type, G.dates(e.start, e.end), e.location].filter(Boolean).join(' · ');
     slot('title').textContent = e.title;
-    var hello = greeting ? greeting.text : '';
-    var who = (r.viewer && r.viewer.name) || (!r.viewer && G.inviteName());
-    if (who) hello = hello ? hello.replace(/^Hi\b/, 'Hi ' + who) : 'Hi ' + who + ', you’re invited.';
-    if (r.viewer && !r.viewer.invited) hello = greeting ? greeting.text.replace(/^Hi\b,?\s*/, '') : '';
+    // The greeting ("Hi Sam, you’re invited.") is only for signed-in, invited guests.
+    var hello = r.viewer && r.viewer.invited ? (greeting ? greeting.text.replace(/^Hi\b/, 'Hi ' + r.viewer.name) : 'Hi ' + r.viewer.name + ', you’re invited.') : '';
     slot('greeting').textContent = hello; slot('greeting').hidden = !hello;
     G.text(slot('intro'), intro ? intro.text : e.description);
 
@@ -112,7 +110,7 @@
       if (box.dataset.mode === m) return; // already showing (e.g. the saved copy rendered first)
       box.dataset.mode = m;
       G.signin(box, { title: 'Sign in to see event details and RSVP', intro: 'Use the email you signed in with before, and I’ll send you a code. Invited? Open the personal link I sent you.',
-        onDone: function () { box.dataset.mode = ''; load(); }, onName: function () { render(r); }, onUnavailable: function () { G.notice(box, G.UNAVAILABLE.title, G.UNAVAILABLE.text); } });
+        onDone: function () { box.dataset.mode = ''; load(); }, onUnavailable: function () { G.notice(box, G.UNAVAILABLE.title, G.UNAVAILABLE.text); } });
       return;
     }
     box.dataset.mode = '';

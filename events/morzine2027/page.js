@@ -81,11 +81,10 @@
   function renderHeader(r) {
     var kicker = G.row(r, 'header', 'Kicker'), greeting = G.row(r, 'header', 'Greeting'), intro = G.row(r, 'header', 'Intro');
     if (kicker) slot('kicker').textContent = kicker.text;
-    var hello = greeting ? greeting.text : 'Hi, you’re invited to the Alps.';
-    // Greet by name: signed-in guests, and visitors who opened their personal invite link but haven't signed in yet.
-    var name = r.viewer ? (r.viewer.invited ? r.viewer.name : '') : G.inviteName();
-    if (name) hello = hello.replace(/^Hi\b/, 'Hi ' + name);
-    slot('greeting').textContent = hello;
+    // The greeting ("Hi Sam, you’re invited to the Alps.") is only for signed-in, invited guests.
+    var invited = !!(r.viewer && r.viewer.invited);
+    var hello = invited ? (greeting ? greeting.text : 'Hi, you’re invited to the Alps.').replace(/^Hi\b/, 'Hi ' + r.viewer.name) : '';
+    slot('greeting').textContent = hello; slot('greeting').hidden = !hello;
     if (intro) G.text(slot('intro'), intro.text);
     var facts = G.rows(r, 'facts');
     if (facts.length) {
@@ -240,7 +239,6 @@
         title: 'Sign in to see trip details and RSVP',
         intro: 'Open the personal link Justin sent you for the full trip details and to RSVP, or sign in with your email if you’ve signed in before.',
         onDone: function () { box.dataset.mode = ''; load(); },
-        onName: function () { renderHeader(r); },
         onUnavailable: unavailable
       });
       return;
