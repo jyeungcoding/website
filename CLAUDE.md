@@ -25,7 +25,7 @@ Justin's personal site at https://yeungjustin.com, served by GitHub Pages from t
 Justin's preferences, gathered over time. When he states a new preference or corrects something, add or update a line here (only things fit for a public file) and apply it from then on. Newer entries win over older ones.
 - **Positioning:** present work experience from an investor's perspective, e.g. underwriting, the investment case, LBO inputs, value creation, downside protection, and sponsors.
 - **Writing:** concise, first person, British English, UK dates ("Apr 2025"), £, **Oxford comma** ("X, Y, and Z"), and an **en dash (–) for ranges and separators, never an em dash (—)**.
-- **Descriptions:** short bullet lists (`<ul class="points">`), never paragraphs. Prose only for intros. Deal and project cards show titles only. The Macro Hive and Fountainhead entries have no bullets.
+- **Descriptions:** short bullet lists (`<ul class="points">`), never paragraphs. Prose only for intros. Deal and project cards show titles only.
 - **Visual:** "Editorial": ivory and navy, brass accent, generous whitespace, and hairline rules. Formal serif headings (Source Serif 4) with Inter for body text; no other fonts on the main pages. Understated: no gradients, drop shadows, or animation beyond subtle hover and colour transitions.
 - **Naming:** the home page is "About me", not a CV. Call it that in labels, previews and docs.
 - **Layout:** every page uses the same total width (`--max`, matching the site bar and footer); intro text on single-column pages is capped at a readable line length. On the home page, a sticky left profile column with a wide content column beside it. Justin prefers this to a top header.
@@ -252,5 +252,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-06: NYE: the night's text reworked (Boarding, Party, Countdown, Transit, and Club till sunrise; links to Upper's Instagram), new photos for the pier steps, Lan Kwai Fong, and Upper, directions (nearest MTR exits) under each map, "Pier location" with the night video fixed (it had shown the day clip), a shorter dress code, the club's estimate as the only cost, and equal-height cards in Good to know.
 - 2026-12-06: NYE (in the Sheet): club RSVPs open with 10 spots; "final cost and capacity to follow" on the club's cost, bullet, and RSVP intro; the pier directions add the footbridge from Victoria Park; Upper's nearest exit is Central D1.
 - 2026-12-06: NYE: the link-preview banner and description now read "Drinks on the water in Causeway Bay, then Lan Kwai Fong till sunrise" (kicker "Party · Hong Kong").
+- 2026-12-07: About me: the line under the name now reads "Bain & Company"; removed the Macro Hive and Fountainhead Partners internships from Experience.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
