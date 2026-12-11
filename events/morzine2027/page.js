@@ -253,9 +253,10 @@
 
     showSection('rsvp', true);
     info.hidden = false;
-    var me = r.rsvp, going = me && me.response === 'yes', full = r.spots && r.spots.full, wl = hasWaitlist(r);
-    title.textContent = full && !going && wl ? 'Join the waitlist' : 'Are you in?'; // with no waitlist the box below says "Sorry, we’re full!"
-    cta(going ? 'You’re in ✓' : full ? (wl ? 'Join the waitlist →' : 'Full') : 'RSVP now →');
+    var me = r.rsvp, going = me && me.response === 'yes', waiting = me && me.response === 'waitlist';
+    var full = r.spots && r.spots.full, wl = hasWaitlist(r);
+    title.textContent = waiting ? 'You’re on the waitlist' : full && !going && wl ? 'Join the waitlist' : 'Are you in?'; // with no waitlist the box below says "Sorry, we’re full!"
+    cta(going ? 'You’re in ✓' : waiting ? 'You’re on the waitlist' : full ? (wl ? 'Join the waitlist →' : 'Full') : 'RSVP now →');
 
     var intro = G.row(r, 'rsvp', 'Intro'), finalRow = G.row(r, 'rsvp', 'Yes is final');
     G.text(slot('rsvp-intro'), intro ? intro.text : ''); slot('rsvp-intro').hidden = !intro;
