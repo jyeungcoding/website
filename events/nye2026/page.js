@@ -81,7 +81,7 @@
       var fill = G.el('i', 'on'); fill.style.width = (100 * s.taken / s.total) + '%'; meter.appendChild(fill);
     }
     places.textContent = s.state === 'soon' ? 'RSVPs open soon' + (s.total ? ' · ' + s.total + ' spots' : '') + '.'
-      : s.state === 'full' ? 'All ' + s.total + ' spots are taken. Join the waitlist and I’ll let you know if one opens up.'
+      : s.state === 'full' ? 'All ' + s.total + ' spots are taken.'
       : s.state === 'count' ? (s.left === 1 ? 'Only 1 of ' + s.total + ' spots left.' : s.left + ' of ' + s.total + ' spots left.')
       : s.taken ? s.taken + ' going so far.' : 'Open to everyone invited.';
   }

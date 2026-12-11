@@ -121,7 +121,7 @@
     var intro = G.row(r, 'rsvp', 'Intro');
     G.text(slot('rsvp-intro'), intro ? intro.text : ''); slot('rsvp-intro').hidden = !intro;
     var s = r.spots || {};
-    slot('spots').textContent = s.capacity ? (s.full ? 'All ' + s.capacity + ' spots are taken. Join the waitlist and I’ll let you know if one opens up.'
+    slot('spots').textContent = s.capacity ? (s.full ? 'All ' + s.capacity + ' spots are taken.' + (r.rules && r.rules.waitlist === false ? '' : ' Join the waitlist and I’ll let you know if one opens up.')
       : s.left === 1 ? 'Only 1 of ' + s.capacity + ' spots left.' : s.left + ' of ' + s.capacity + ' spots left.') : '';
     slot('spots').hidden = !s.capacity;
     var finalRow = G.row(r, 'rsvp', 'Yes is final');

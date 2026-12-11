@@ -86,7 +86,9 @@
     answer_required: 'Please answer every question.',
     invalid_answer: 'Please choose one of the options.',
     plus_one_not_allowed: 'There’s no room for a plus one.',
-    no_room_for_plus_one: 'There’s no room for a plus one.',
+    no_room_for_plus_one: 'There isn’t room for that many plus ones.',
+    too_many_plus_ones: 'That’s more plus ones than your invite allows.',
+    full: 'Sorry, we’re full!',
     yes_is_final: 'A yes is final. Please message Justin to change it.',
     email_signin_off: 'Please use the personal invite link I sent you.',
     unavailable: 'Something went wrong. Please try again later.'
@@ -372,6 +374,61 @@
   }
   if (key()) replaying = replay();
 
+  // ---- Plus ones and spots ----
+  // How many plus ones this guest may bring (the script sends `plus_ones`; older replies only say yes or no).
+  function plusMax(r) { var i = (r && r.invite) || {}; return typeof i.plus_ones === 'number' ? i.plus_ones : i.plus_one_allowed ? 1 : 0; }
+  // Plus ones' names from a reply, an RSVP, or a who's-going entry (a list, or names separated by commas).
+  function plusNames(x) {
+    if (!x) return [];
+    var list = x.plus_one_names || x.plus_ones;
+    if (!Array.isArray(list)) list = String(x.plus_one_name || x.plus_one || '').split(',');
+    return list.map(function (n) { return String(n).trim(); }).filter(function (n) { return n; });
+  }
+  // "Alex", "Alex and Sam", "Alex, Sam, and Jo"
+  function listText(a) { return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]; }
+  // No waitlist (the event's `waitlist` is off): a full event takes no more yeses.
+  function noWaitlist(r) { return !!(r && r.rules && r.rules.waitlist === false); }
+  // Spots this guest could fill now, their own place included (null when there's no limit).
+  function roomFor(r) {
+    var s = (r && r.spots) || {}, m = r && r.rsvp;
+    return typeof s.left === 'number' ? s.left + (m && m.response === 'yes' ? 1 + plusNames(m).length : 0) : null;
+  }
+  // "How many plus ones?": buttons up to 6, a dropdown above that. Numbers above `avail` (no room) can't be picked.
+  function countField(name, legend, max, avail, start, scope) {
+    var opts = [], off = [];
+    for (var n = 1; n <= max; n++) { opts.push([String(n), String(n)]); if (n > avail) off.push(String(n)); }
+    if (max <= 6) { var fs = choice(name, legend, opts, String(start), off, scope); fs.classList.add('g-count'); return fs; }
+    var sel = el('select', 'g-input'); sel.name = name;
+    opts.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; op.disabled = off.indexOf(o[0]) >= 0; sel.appendChild(op); });
+    sel.value = String(start);
+    return textField(legend, sel);
+  }
+  function countOf(field) {
+    if (!field) return 1;
+    var c = field.querySelector('input:checked, select'); return c ? +c.value || 1 : 1;
+  }
+  // Name boxes for plus ones: "Your plus one’s name", or "Plus one 1", "Plus one 2", …
+  function nameBoxes(n, given) {
+    var boxes = [];
+    for (var i = 0; i < Math.max(n, 1); i++) {
+      var input = el('input', 'g-input'); input.maxLength = 60; input.autocomplete = 'off'; input.value = given[i] || '';
+      var field = textField(n > 1 ? 'Plus one ' + (i + 1) : 'Your plus one’s name', input);
+      field.dataset.n = i;
+      boxes.push(field);
+    }
+    return boxes;
+  }
+  function namesIn(boxes, k) {
+    return boxes.slice(0, k).map(function (b) { return b.querySelector('input').value.replace(/,/g, ' ').replace(/\s+/g, ' ').trim(); });
+  }
+  // The plus-one part of a single form: how many (when more than one is allowed) and a name box for each.
+  function plusPicker(scope, max, avail, given) {
+    var cf = max > 1 ? countField('count', 'How many plus ones?', max, avail, Math.max(1, Math.min(given.length || 1, avail)), scope) : null;
+    var boxes = nameBoxes(max, given);
+    var count = function () { return countOf(cf); };
+    return { nodes: (cf ? [cf] : []).concat(boxes), boxes: boxes, count: count, names: function () { return namesIn(boxes, count()); } };
+  }
+
   // ---- RSVP form ----
   // Renders the RSVP for an invited guest into `node` from an `event` reply. A page may show several (one per event).
   // opts: {finalNote (text for "a yes is final"), goingTitle(name), goingNote (added after "You’re down as coming."),
@@ -383,7 +440,8 @@
     clear(node);
     var me = r.rsvp, spots = r.spots || {}, name = (r.viewer && r.viewer.name) || '';
     var closed = r.event.status !== 'open', final = !!(r.rules && r.rules.yes_is_final);
-    var plusAllowed = !!(r.invite && r.invite.plus_one_allowed);
+    var maxPlus = plusMax(r), mine = plusNames(me), nw = noWaitlist(r), avail = roomFor(r);
+    var plusRoom = avail === null ? maxPlus : Math.min(maxPlus, avail - 1); // the most plus ones there's room for
     var flash = flashNext[r.event.id] || ''; delete flashNext[r.event.id];
     var ids = r.event.id; // keeps the form's ids unique when a page shows several
 
@@ -396,14 +454,18 @@
 
     if (me && me.response === 'yes') {
       return box(opts.goingTitle ? opts.goingTitle(name) : 'You’re going, ' + name + '!',
-        [flash, (me.plus_one_name ? 'You’re down as coming with ' + me.plus_one_name + '.' : 'You’re down as coming.') + (opts.goingNote ? ' ' + opts.goingNote : ''),
+        [flash, (mine.length ? 'You’re down as coming with ' + listText(mine) + '.' : 'You’re down as coming.') + (opts.goingNote ? ' ' + opts.goingNote : ''),
           final && !opts.goingNote ? 'A yes is final. Please message Justin if your plans change.' : ''],
         !final && !closed ? 'Change your reply' : '');
     }
     if (closed && opts.closedTitle && !me) return box(opts.closedTitle, [opts.closedNote || ''], '');
     if (closed) return box('RSVPs are closed.', [me && me.response === 'no' ? 'You said you can’t make it.' : me && me.response === 'waitlist' ? 'You’re on the waitlist. I’ll let you know if a spot opens up.' : ''], '');
-    if (me && me.response === 'waitlist' && !(spots.left >= (me.plus_one_name ? 2 : 1))) {
-      return box('You’re on the waitlist.', [flash, 'I’ll let you know if ' + (me.plus_one_name ? 'two spots open' : 'a spot opens') + ' up.'], 'Change your reply');
+    if (me && me.response === 'waitlist' && !(spots.left >= 1 + mine.length)) {
+      return box('You’re on the waitlist.', [flash, 'I’ll let you know if ' + (mine.length ? 'spots open' : 'a spot opens') + ' up.'], 'Change your reply');
+    }
+    // No waitlist and no room left: nothing to fill in.
+    if (nw && avail !== null && avail < 1) {
+      return box(opts.fullTitle || 'Sorry, we’re full!', [flash, me && me.response === 'no' ? 'You said you can’t make it.' : ''], '');
     }
     showForm();
 
@@ -413,29 +475,27 @@
       f.noValidate = true;
       var note = flash || (me && me.response === 'waitlist' ? 'A spot has opened up since you joined the waitlist. Grab it while it’s there!'
         : me && me.response === 'no' ? 'You said no last time. If your plans have changed, you can still say yes.'
-        : spots.full ? 'All spots are taken. Say yes to join the waitlist, and I’ll let you know if one opens up.' : '');
+        : spots.full && !nw ? 'All spots are taken. Say yes to join the waitlist, and I’ll let you know if one opens up.' : '');
       if (note) f.appendChild(el('p', 'g-flash', note));
 
       // Are you coming?
-      var answers = [['yes', 'Yes']].concat(plusAllowed ? [['plus', 'Yes, plus one']] : []).concat([['no', 'No']]);
-      var current = me && me.response === 'no' ? 'no' : me && me.plus_one_name ? 'plus' : 'yes';
-      var noRoom = spots.left === 1;
-      if (noRoom && current === 'plus') current = 'yes';
+      var answers = [['yes', 'Yes']].concat(maxPlus ? [['plus', maxPlus > 1 ? 'Yes, plus ones' : 'Yes, plus one']] : []).concat([['no', 'No']]);
+      var noRoom = maxPlus > 0 && plusRoom < 1;
+      var current = me && me.response === 'no' ? 'no' : mine.length && !noRoom ? 'plus' : 'yes';
       f.appendChild(choice('answer', 'Are you coming?', answers, current, noRoom ? 'plus' : '', ids));
-      var plusHint = el('p', 'g-hint', 'Only one spot left, so there’s no room for a plus one.');
-      plusHint.hidden = !(plusAllowed && noRoom);
+      var plusHint = el('p', 'g-hint', noRoom ? 'Only one spot left, so there’s no room for a plus one.'
+        : 'Only ' + avail + ' spots left, so you can bring up to ' + plusRoom + (plusRoom === 1 ? ' plus one.' : ' plus ones.'));
+      plusHint.hidden = !(maxPlus && avail !== null && plusRoom < maxPlus);
       f.appendChild(plusHint);
 
-      var plusName = el('input', 'g-input'); plusName.maxLength = 60; plusName.autocomplete = 'off';
-      plusName.value = (me && me.plus_one_name) || '';
-      var plusField = textField('Your plus one’s name', plusName);
-      plusField.dataset.when = 'plus';
-      f.appendChild(plusField);
+      var picker = plusPicker(ids, maxPlus, Math.max(plusRoom, 1), mine);
+      picker.nodes.forEach(function (x) { x.dataset.when = 'plus'; f.appendChild(x); });
 
       // The event's own questions, for the guest and (where asked) their plus one.
       var given = (me && me.answers) || {};
       (r.questions || []).forEach(function (q) {
-        [['', 'Your '], ['plus_one.', 'Your plus one’s ']].forEach(function (who) {
+        // Questions are built for the guest and their first plus one only (one set of plus-one columns in the Sheet).
+        [['', 'Your '], ['plus_one.', maxPlus > 1 ? 'Your first plus one’s ' : 'Your plus one’s ']].forEach(function (who) {
           if (who[0] && !q.ask_plus_one) return;
           var id = who[0] + q.id, label = who[1] + q.label.charAt(0).toLowerCase() + q.label.slice(1), part;
           if (q.type === 'text') {
@@ -467,10 +527,11 @@
       function answer() { var c = f.querySelector('input[name=answer]:checked'); return c ? c.value : 'yes'; }
       function update() {
         var a = answer();
+        var k = picker.count();
         Array.prototype.forEach.call(f.querySelectorAll('[data-when]'), function (x) {
-          x.hidden = x.dataset.when === 'plus' ? a !== 'plus' : a === 'no';
+          x.hidden = x.dataset.when === 'plus' ? a !== 'plus' || (x.dataset.n !== undefined && +x.dataset.n >= k) : a === 'no';
         });
-        btn.textContent = a !== 'no' && spots.full && !(me && me.response === 'yes') ? 'Join the waitlist' : 'Send RSVP';
+        btn.textContent = a !== 'no' && spots.full && !nw && !(me && me.response === 'yes') ? 'Join the waitlist' : 'Send RSVP';
         msg.hidden = true;
         f.querySelectorAll('.g-missing').forEach(function (x) { x.classList.remove('g-missing'); });
       }
@@ -482,8 +543,9 @@
         if (btn.disabled) return;
         var a = answer(), data = { key: key(), event: r.event.id, response: a === 'no' ? 'no' : 'yes', answers: {}, note: notes.value.trim() };
         if (a === 'plus') {
-          data.plus_one_name = plusName.value.trim();
-          if (!data.plus_one_name) return problem(plusField, 'Please add your plus one’s name.');
+          var names = picker.names(), empty = names.indexOf('');
+          if (empty >= 0) return problem(picker.boxes[empty], names.length > 1 ? 'Please add each plus one’s name.' : 'Please add your plus one’s name.');
+          data.plus_one_names = names; data.plus_one_name = names.join(', ');
         }
         var missing = null;
         Array.prototype.forEach.call(f.querySelectorAll('[data-question]'), function (part) {
@@ -519,7 +581,8 @@
   // ---- One RSVP form for several linked events (e.g. a boat and a club on one page) ----
   // `list`: one entry per event the guest is invited to, in order: {reply (the `event` reply), name ("The boat"),
   // closedTitle, closedNote (shown while its RSVPs aren't open), finalNote}. Each event gets its own Yes / Yes, plus one / No;
-  // the plus one's name and the notes are asked once and sent with each. One button saves a separate RSVP per event.
+  // a number of plus ones per event where more than one is allowed; their names and the notes are asked once
+  // (a part with fewer plus ones gets the first names). One button saves a separate RSVP per event.
   // opts: {goingTitle(name, names of the parts they're going to), goingNote, onSaved(), onSignedOut()}.
   function rsvpAll(node, list, opts) {
     opts = opts || {};
@@ -529,19 +592,23 @@
       var r = p.reply, me = r.rsvp, spots = r.spots || {};
       if (!name && r.viewer) name = r.viewer.name || '';
       var closed = r.event.status !== 'open', final = !!(r.rules && r.rules.yes_is_final);
-      var room = me && me.response === 'waitlist' && spots.left >= (me.plus_one_name ? 2 : 1);
-      return { i: i, p: p, r: r, me: me, spots: spots, id: r.event.id, closed: closed, final: final, room: room,
-        plusAllowed: !!(r.invite && r.invite.plus_one_allowed),
-        locked: closed || (final && !!me && me.response === 'yes'),
-        open: !closed && (!me || room) };
+      var mine = plusNames(me), nw = noWaitlist(r), avail = roomFor(r), maxPlus = plusMax(r);
+      var room = me && me.response === 'waitlist' && spots.left >= 1 + mine.length;
+      var going = !!me && me.response === 'yes', full = nw && avail !== null && avail < 1 && !going;
+      return { i: i, p: p, r: r, me: me, mine: mine, spots: spots, id: r.event.id, closed: closed, final: final, room: room,
+        nw: nw, avail: avail, full: full, maxPlus: maxPlus,
+        plusRoom: avail === null ? maxPlus : Math.min(maxPlus, avail - 1),
+        locked: closed || full || (final && going),
+        open: !closed && !full && (!me || room) };
     });
     var lead = function (pt) { return pt.p.name; };
     function line(pt) {
       var m = pt.me;
-      if (m && m.response === 'yes') return 'You’re going' + (m.plus_one_name ? ', with ' + m.plus_one_name : '') + '.';
+      if (m && m.response === 'yes') return 'You’re going' + (pt.mine.length ? ', with ' + listText(pt.mine) : '') + '.';
       if (m && m.response === 'waitlist') return pt.room ? 'A spot has opened up since you joined the waitlist.' : 'You’re on the waitlist. I’ll let you know if a spot opens up.';
       if (m && m.response === 'no') return 'You can’t make it.';
       if (pt.closed) return pt.p.closedNote || pt.p.closedTitle || 'RSVPs are closed.';
+      if (pt.full) return 'Sorry, we’re full!';
       return '';
     }
 
@@ -574,10 +641,10 @@
       var f = el('form', 'g-form g-rsvp g-rsvp-all');
       f.noValidate = true;
       if (flash) f.appendChild(el('p', 'g-flash', flash));
-      var plusOne = '';
+      var given = [], counts = {};
       parts.forEach(function (pt) {
         var m = pt.me;
-        if (m && m.plus_one_name && !plusOne) plusOne = m.plus_one_name;
+        if (pt.mine.length > given.length) given = pt.mine;
         if (pt.locked) {
           var box = el('div', 'g-locked');
           box.appendChild(el('p', 'g-legend', pt.p.name));
@@ -586,28 +653,38 @@
           return;
         }
         var note = pt.room ? 'A spot has opened up since you joined the waitlist. Grab it while it’s there!'
-          : pt.spots.full && !(m && m.response === 'yes') ? 'All spots are taken. Say yes to join the waitlist, and I’ll let you know if one opens up.' : '';
-        var answers = [['yes', 'Yes']].concat(pt.plusAllowed ? [['plus', 'Yes, plus one']] : []).concat([['no', 'No']]);
-        var current = m && m.response === 'no' ? 'no' : m && m.plus_one_name && pt.plusAllowed ? 'plus' : 'yes';
-        var noRoom = pt.spots.left === 1;
-        if (noRoom && current === 'plus') current = 'yes';
+          : pt.spots.full && !pt.nw && !(m && m.response === 'yes') ? 'All spots are taken. Say yes to join the waitlist, and I’ll let you know if one opens up.' : '';
+        var answers = [['yes', 'Yes']].concat(pt.maxPlus ? [['plus', pt.maxPlus > 1 ? 'Yes, plus ones' : 'Yes, plus one']] : []).concat([['no', 'No']]);
+        var noRoom = pt.maxPlus > 0 && pt.plusRoom < 1;
+        var current = m && m.response === 'no' ? 'no' : pt.mine.length && !noRoom ? 'plus' : 'yes';
         var fs = choice('answer-' + pt.i, pt.p.name, answers, current, noRoom ? 'plus' : '', pt.id);
         fs.dataset.part = pt.i;
         f.appendChild(fs);
         if (note) { var n = el('p', 'g-hint', note); f.appendChild(n); }
-        if (pt.plusAllowed && noRoom) f.appendChild(el('p', 'g-hint', 'Only one spot left, so there’s no room for a plus one.'));
-        // The event's own questions, for the guest and (where asked) their plus one.
-        var given = (m && m.answers) || {};
+        if (pt.maxPlus && pt.avail !== null && pt.plusRoom < pt.maxPlus) {
+          f.appendChild(el('p', 'g-hint', noRoom ? 'Only one spot left, so there’s no room for a plus one.'
+            : 'Only ' + pt.avail + ' spots left, so up to ' + pt.plusRoom + (pt.plusRoom === 1 ? ' plus one.' : ' plus ones.')));
+        }
+        // How many plus ones, for this part (their names are asked once, below).
+        if (pt.maxPlus > 1) {
+          var cf = countField('count-' + pt.i, pt.p.name + ': how many plus ones?', pt.maxPlus, Math.max(pt.plusRoom, 1),
+            Math.max(1, Math.min(pt.mine.length || 1, pt.plusRoom)), pt.id);
+          cf.dataset.of = pt.i; cf.dataset.when = 'plus';
+          counts[pt.i] = cf;
+          f.appendChild(cf);
+        }
+        // The event's own questions, for the guest and (where asked) their first plus one.
+        var answered = (m && m.answers) || {};
         (pt.r.questions || []).forEach(function (q) {
-          [['', 'Your '], ['plus_one.', 'Your plus one’s ']].forEach(function (who) {
+          [['', 'Your '], ['plus_one.', pt.maxPlus > 1 ? 'Your first plus one’s ' : 'Your plus one’s ']].forEach(function (who) {
             if (who[0] && !q.ask_plus_one) return;
             var qid = who[0] + q.id, label = pt.p.name + ': ' + who[1] + q.label.charAt(0).toLowerCase() + q.label.slice(1), part;
             if (q.type === 'text') {
-              var input = el('input', 'g-input'); input.maxLength = 200; input.value = given[qid] || '';
+              var input = el('input', 'g-input'); input.maxLength = 200; input.value = answered[qid] || '';
               part = textField(label, input);
             } else {
               var o2 = q.type === 'yesno' ? [['yes', 'Yes'], ['no', 'No']] : q.options.map(function (o) { return [o, o]; });
-              part = choice(qid, label, o2, given[qid] || '', '', pt.id);
+              part = choice(qid, label, o2, answered[qid] || '', '', pt.id);
             }
             part.dataset.question = qid; part.dataset.of = pt.i;
             part.dataset.required = q.required ? '1' : '';
@@ -618,9 +695,13 @@
       });
       var live = parts.filter(function (pt) { return !pt.locked; });
 
-      var plusName = el('input', 'g-input'); plusName.maxLength = 60; plusName.autocomplete = 'off'; plusName.value = plusOne;
-      var plusField = textField('Your plus one’s name', plusName);
-      f.appendChild(plusField);
+      // Plus ones' names: asked once. A part with fewer plus ones gets the first names.
+      var most = Math.max.apply(null, [1].concat(live.map(function (pt) { return pt.maxPlus; })));
+      var boxes = nameBoxes(most, given);
+      boxes.forEach(function (b) { f.appendChild(b); });
+      var splitHint = el('p', 'g-hint');
+      f.appendChild(splitHint);
+      function countFor(pt) { return pt.maxPlus > 1 ? countOf(counts[pt.i]) : 1; }
 
       var notes = el('textarea', 'g-input g-notes'); notes.maxLength = 500; notes.placeholder = 'Anything I should know?';
       notes.value = (parts.filter(function (pt) { return pt.me && pt.me.note; })[0] || { me: {} }).me.note || '';
@@ -642,10 +723,17 @@
           var v = a[x.dataset.of];
           x.hidden = x.dataset.when === 'plus' ? v !== 'plus' : v === 'no';
         });
-        plusField.hidden = !live.some(function (pt) { return a[pt.i] === 'plus'; });
+        var withPlus = live.filter(function (pt) { return a[pt.i] === 'plus'; });
+        var k = Math.max.apply(null, [0].concat(withPlus.map(countFor)));
+        boxes.forEach(function (b, i) { b.hidden = i >= k; });
+        var fewer = withPlus.filter(function (pt) { return countFor(pt) < k; });
+        splitHint.textContent = fewer.map(function (pt) {
+          var c = countFor(pt); return pt.p.name + ': the first ' + (c === 1 ? 'name' : c + ' names') + '.';
+        }).join(' ');
+        splitHint.hidden = !fewer.length;
         finalHint.hidden = !live.some(function (pt) { return pt.final && a[pt.i] !== 'no'; });
         var yes = live.filter(function (pt) { return a[pt.i] !== 'no'; });
-        btn.textContent = yes.length && yes.every(function (pt) { return pt.spots.full && !(pt.me && pt.me.response === 'yes'); }) ? 'Join the waitlist' : 'Send RSVP';
+        btn.textContent = yes.length && yes.every(function (pt) { return pt.spots.full && !pt.nw && !(pt.me && pt.me.response === 'yes'); }) ? 'Join the waitlist' : 'Send RSVP';
         msg.hidden = true;
         f.querySelectorAll('.g-missing').forEach(function (x) { x.classList.remove('g-missing'); });
       }
@@ -658,8 +746,8 @@
         var requests = [], missing = null;
         live.forEach(function (pt) {
           var a = answer(pt), data = { key: key(), event: pt.id, response: a === 'no' ? 'no' : 'yes', answers: {}, note: notes.value.trim() };
-          if (a === 'plus') data.plus_one_name = plusName.value.trim();
-          Array.prototype.forEach.call(f.querySelectorAll('[data-of="' + pt.i + '"]'), function (part) {
+          if (a === 'plus') { data.plus_one_names = namesIn(boxes, countFor(pt)); data.plus_one_name = data.plus_one_names.join(', '); }
+          Array.prototype.forEach.call(f.querySelectorAll('[data-of="' + pt.i + '"][data-question]'), function (part) {
             if (part.hidden) return;
             var picked = part.querySelector('input:checked') || part.querySelector('input[type=text], input:not([type])');
             var v = picked ? (picked.type === 'radio' ? picked.value : picked.value.trim()) : '';
@@ -668,7 +756,8 @@
           });
           requests.push({ pt: pt, data: data });
         });
-        if (!plusField.hidden && !plusName.value.trim()) return problem(plusField, 'Please add your plus one’s name.');
+        var blank = boxes.filter(function (b) { return !b.hidden && !b.querySelector('input').value.trim(); })[0];
+        if (blank) return problem(blank, boxes.length > 1 ? 'Please add each plus one’s name.' : 'Please add your plus one’s name.');
         if (missing) return problem(missing, message('answer_required'));
         var busy = sendingState(f, btn);
         // Sent together; each is saved (or not) on its own.
@@ -721,7 +810,7 @@
     options.forEach(function (o, i) {
       var id = 'g-' + (scope ? String(scope).replace(/\W/g, '-') + '-' : '') + name.replace(/\W/g, '-') + '-' + i;
       var input = el('input'); input.type = 'radio'; input.name = name; input.value = o[0]; input.id = id;
-      input.checked = o[0] === value; input.disabled = o[0] === disabled;
+      input.checked = o[0] === value; input.disabled = Array.isArray(disabled) ? disabled.indexOf(o[0]) >= 0 : o[0] === disabled;
       var label = el('label', '', o[1]); label.htmlFor = id;
       fs.appendChild(input); fs.appendChild(label);
     });
@@ -741,7 +830,7 @@
     (list || []).forEach(function (g) {
       if (!g.name) return;
       ul.appendChild(el('li', '', g.name));
-      if (g.plus_one) ul.appendChild(el('li', 'g-plus', g.plus_one));
+      plusNames(g).forEach(function (n) { ul.appendChild(el('li', 'g-plus', n)); });
     });
     node.appendChild(ul);
     return ul.children.length;

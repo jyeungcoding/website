@@ -44,6 +44,7 @@
 .g-seg[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g-seg[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g-seg legend { grid-column: 1 / -1; float: left; width: 100%; }
+.g-seg.g-count { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
 .g-seg input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .g-seg label {
   display: block; text-align: center; padding: 12px 6px; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer;

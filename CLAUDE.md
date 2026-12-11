@@ -197,6 +197,7 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - [ ] Justin: paste version 3 of `hkdec26-apps-script.gs` into the HK Sheet's Apps Script and deploy it as a new version of the same deployment (until then `/hkdec26/` shows 21 Dec – 10 Jan).
 - [ ] Justin: share the `/hkdec26/` private link (from the script's `setup` log) in the group chat.
 - [ ] After the HK trip (Jan 2027): ask Justin whether to remove `/hkdec26/`, its Sheet, and its script.
+- [ ] Justin: paste the updated `apps-script.gs` (11 Dec 2026: several plus ones, no-waitlist events) into the Events Sheet's Apps Script and deploy a new version.
 - [ ] Justin: invite NYE guests in the Sheet (to the boat, the club, or both; tick plus ones per event). The club's RSVPs are open (10 spots) since 6 Dec 2026.
 - [ ] Justin: once the club's final cost and capacity are known, ask Claude to update the cost, the club bullet, and the RSVP intro (they say "final cost and capacity to follow") and the club's capacity in the Sheet.
 - [ ] Possible sub-pages: hobbies.
@@ -259,5 +260,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-07: NYE: one RSVP form for the boat and the club (a line each, plus ones per part, one button). All events pages: RSVPs now finish sending if the page is closed straight after, an unsent one is sent again on the next visit, and the button shows "Sending…", "Please keep this page open", then "Saved ✓".
 - 2026-12-07: CLAUDE.md: recorded that every events page must save RSVPs through `guest.js`, so they survive the page closing.
 - 2026-12-07: Events pages: in who's going, plus ones show by name only (outlined bubble), without "(Sam’s guest)".
+- 2026-12-11: Events pages: each guest can be allowed any number of plus ones (set per guest in the Sheet). The form asks how many (buttons up to 6, a list above that) and a name for each, limited to the spots left; the NYE form asks the names once and the part with fewer plus ones takes the first names. RSVP questions are asked of the guest and their first plus one only (an event allowing more isn't built for per-person questions). Events can switch off their waitlist in the Sheet (NYE has none): when full, the form shows "Sorry, we’re full!" and no more yeses are taken. Needs the updated script deployed.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
