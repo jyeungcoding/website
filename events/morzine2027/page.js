@@ -36,7 +36,9 @@
   var C = 2 * Math.PI * 52, fill = $('ring-fill');
   fill.style.strokeDasharray = C;
   // Visitors who aren't invited see "Limited spots" (or "Full"), not the count.
-  function renderSpots(s) {
+  // `waitlist`: the event keeps a waitlist (the Sheet's `waitlist` tick; only invited guests are told). If it
+  // doesn't, or the visitor isn't told, "Full" says nothing about a waitlist.
+  function renderSpots(s, waitlist) {
     s = s || {};
     var counts = !!s.capacity, full = !!s.full, total = s.capacity || 0, taken = Math.min(s.taken || 0, total);
     fill.style.strokeDashoffset = counts ? C * (1 - taken / total) : full ? 0 : C * 0.35;
@@ -46,16 +48,18 @@
     num.classList.toggle('small', full);
     sub.classList.toggle('solo', !(counts || full));
     G.clear(sub);
-    var lines = full ? ['Waitlist', 'open'] : counts ? ['of ' + total + ' spots', 'left'] : ['Limited', 'spots'];
+    var lines = full ? (waitlist ? ['Waitlist', 'open'] : ['All spots', 'taken']) : counts ? ['of ' + total + ' spots', 'left'] : ['Limited', 'spots'];
     sub.appendChild(document.createTextNode(lines[0])); sub.appendChild(G.el('br')); sub.appendChild(document.createTextNode(lines[1]));
     $('ring').setAttribute('aria-label', full ? 'All spots taken' : counts ? s.left + ' of ' + total + ' spots left' : 'Limited spots');
     if (!counts) return;
-    slot('places').textContent = full ? 'All ' + total + ' spots are taken. Join the waitlist and I’ll let you know if one opens up.'
+    slot('places').textContent = full ? 'All ' + total + ' spots are taken.' + (waitlist ? ' Join the waitlist and I’ll let you know if one opens up.' : '')
       : s.left === 1 ? 'Only 1 of ' + total + ' spots left.' : s.left + ' of ' + total + ' spots left.';
     var meter = G.clear($('meter'));
     for (var i = 0; i < total; i++) meter.appendChild(G.el('i', i < taken ? 'on' : ''));
   }
   renderSpots(null);
+  // Only invited guests get `rules`; the script keeps a waitlist unless the event's `waitlist` is unticked.
+  function hasWaitlist(r) { return !!(r && r.rules) && r.rules.waitlist !== false; }
 
   // ---- Ski levels of everyone going (counts only); colours come from page.css ----
   var SHADES = ['lv-beg', 'lv-int', 'lv-adv'];
@@ -249,9 +253,9 @@
 
     showSection('rsvp', true);
     info.hidden = false;
-    var me = r.rsvp, going = me && me.response === 'yes', full = r.spots && r.spots.full;
-    title.textContent = full && !going ? 'Join the waitlist' : 'Are you in?';
-    cta(going ? 'You’re in ✓' : full ? 'Join the waitlist →' : 'RSVP now →');
+    var me = r.rsvp, going = me && me.response === 'yes', full = r.spots && r.spots.full, wl = hasWaitlist(r);
+    title.textContent = full && !going && wl ? 'Join the waitlist' : 'Are you in?'; // with no waitlist the box below says "Sorry, we’re full!"
+    cta(going ? 'You’re in ✓' : full ? (wl ? 'Join the waitlist →' : 'Full') : 'RSVP now →');
 
     var intro = G.row(r, 'rsvp', 'Intro'), finalRow = G.row(r, 'rsvp', 'Yes is final');
     G.text(slot('rsvp-intro'), intro ? intro.text : ''); slot('rsvp-intro').hidden = !intro;
@@ -274,7 +278,7 @@
 
   function render(r) {
     renderHeader(r);
-    renderSpots(r.spots);
+    renderSpots(r.spots, hasWaitlist(r));
     renderDetails(r);
     renderItinerary(r);
     renderResources(r);

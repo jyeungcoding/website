@@ -388,6 +388,10 @@
   function listText(a) { return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]; }
   // No waitlist (the event's `waitlist` is off): a full event takes no more yeses.
   function noWaitlist(r) { return !!(r && r.rules && r.rules.waitlist === false); }
+  // The most plus ones there's room for, as the script decides: with no room at all, a yes and every plus one go on
+  // the waitlist together (or, with no waitlist, the event is full and no form shows); with some room, the plus ones
+  // must fit in it, or the script refuses them (`no_room_for_plus_one`).
+  function plusRoomFor(max, avail) { return avail === null || avail < 1 ? max : Math.min(max, avail - 1); }
   // Spots this guest could fill now, their own place included (null when there's no limit).
   function roomFor(r) {
     var s = (r && r.spots) || {}, m = r && r.rsvp;
@@ -413,7 +417,7 @@
     for (var i = 0; i < Math.max(n, 1); i++) {
       var input = el('input', 'g-input'); input.maxLength = 60; input.autocomplete = 'off'; input.value = given[i] || '';
       var field = textField(n > 1 ? 'Plus one ' + (i + 1) : 'Your plus one’s name', input);
-      field.dataset.n = i;
+      field.dataset.box = i; // which plus one this box is for (boxes past the chosen count are hidden)
       boxes.push(field);
     }
     return boxes;
@@ -441,7 +445,7 @@
     var me = r.rsvp, spots = r.spots || {}, name = (r.viewer && r.viewer.name) || '';
     var closed = r.event.status !== 'open', final = !!(r.rules && r.rules.yes_is_final);
     var maxPlus = plusMax(r), mine = plusNames(me), nw = noWaitlist(r), avail = roomFor(r);
-    var plusRoom = avail === null ? maxPlus : Math.min(maxPlus, avail - 1); // the most plus ones there's room for
+    var plusRoom = plusRoomFor(maxPlus, avail); // the most plus ones there's room for
     var flash = flashNext[r.event.id] || ''; delete flashNext[r.event.id];
     var ids = r.event.id; // keeps the form's ids unique when a page shows several
 
@@ -529,7 +533,7 @@
         var a = answer();
         var k = picker.count();
         Array.prototype.forEach.call(f.querySelectorAll('[data-when]'), function (x) {
-          x.hidden = x.dataset.when === 'plus' ? a !== 'plus' || (x.dataset.n !== undefined && +x.dataset.n >= k) : a === 'no';
+          x.hidden = x.dataset.when === 'plus' ? a !== 'plus' || (x.dataset.box !== undefined && +x.dataset.box >= k) : a === 'no';
         });
         btn.textContent = a !== 'no' && spots.full && !nw && !(me && me.response === 'yes') ? 'Join the waitlist' : 'Send RSVP';
         msg.hidden = true;
@@ -597,7 +601,7 @@
       var going = !!me && me.response === 'yes', full = nw && avail !== null && avail < 1 && !going;
       return { i: i, p: p, r: r, me: me, mine: mine, spots: spots, id: r.event.id, closed: closed, final: final, room: room,
         nw: nw, avail: avail, full: full, maxPlus: maxPlus,
-        plusRoom: avail === null ? maxPlus : Math.min(maxPlus, avail - 1),
+        plusRoom: plusRoomFor(maxPlus, avail),
         locked: closed || full || (final && going),
         open: !closed && !full && (!me || room) };
     });
