@@ -181,7 +181,8 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 
 ## Checks
 - There is no CI and no scheduled check, by Justin's choice. Claude runs the checks in steps 2, 3, and 6 above.
-- This sandbox can't reach yeungjustin.com, so ask Justin to confirm anything about the live site.
+- The cloud environment allows yeungjustin.com (added 2026-12-30), so a session can load the live site to check it. A session in another environment may not; then ask Justin.
+- **Domain:** DNS is at Namecheap. `@` must have exactly four A records (185.199.108.153, .109.153, .110.153, and .111.153), `www` a CNAME to `jyeungcoding.github.io.`, and Dynamic DNS must stay off (it overwrote the A records once). Leave the iCloud mail records (MX, TXT, and `sig1._domainkey`) alone.
 
 ## Open TODOs
 - [x] Build out `/events/`.
@@ -262,5 +263,6 @@ Several Claude sessions may work on the site at once (e.g. one per page), all pu
 - 2026-12-07: Events pages: in who's going, plus ones show by name only (outlined bubble), without "(Sam’s guest)".
 - 2026-12-11: Events pages: each guest can be allowed any number of plus ones (set per guest in the Sheet). The form asks how many (buttons up to 6, a list above that) and a name for each, limited to the spots left; the NYE form asks the names once and the part with fewer plus ones takes the first names. RSVP questions are asked of the guest and their first plus one only (an event allowing more isn't built for per-person questions). Events can switch off their waitlist in the Sheet (NYE has none): when full, the form shows "Sorry, we’re full!" and no more yeses are taken. Needs the updated script deployed.
 - 2026-12-11: Checked the front end against the 11 Dec script (several plus ones, events with no waitlist). Fixes: the "How many plus ones?" picker was always hidden on single RSVP forms (Morzine and standard pages), so guests allowed two or more could only bring one; on a full event with a waitlist, plus ones are no longer blocked (the script puts the guest and all their plus ones on the waitlist); the Morzine page's ring, spots line, heading, and top button only mention a waitlist when the event keeps one.
+- 2026-12-30: Fixed `yeungjustin.com` not loading (reported from Hong Kong; `www` worked): its DNS records pointed away from GitHub because Dynamic DNS was on. Justin switched it off and set the GitHub addresses; every page now loads, with a valid HTTPS certificate.
 
 > **History note:** `main` was squashed to a single commit on 2026-11-29, 2026-11-30, and 2026-12-01. If a push is rejected because your local history differs, do **not** merge the remote branch, as that would bring the old history back. Instead, re-apply only your own new changes on top of `origin/main` and push.
