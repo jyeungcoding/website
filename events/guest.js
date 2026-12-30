@@ -6,7 +6,7 @@
   // pages show a "temporarily unavailable" message instead of sign-in and RSVPs.
   var API = 'https://script.google.com/macros/s/AKfycbw0c9TQ2Ic_BNUBkrYu5R751jq1F-g8S3j24o2-8l6ceInUku-v7b9LeP-a-v_cFdSN/exec';
 
-  var KEY = 'yj-key', CACHE = 'yj-cache:', INVITE = 'yj-invite', INVITE_NAME = 'yj-invite-name', REQUEST = 'yj-request', RETURN = 'yj-return';
+  var KEY = 'yj-key', CACHE = 'yj-cache:', INVITE = 'yj-invite', REQUEST = 'yj-request', RETURN = 'yj-return';
 
   // ---- Storage: wrapped, because it can be blocked (private browsing, strict settings) ----
   function get(k, s) { try { return (s || localStorage).getItem(k) || ''; } catch (e) { return ''; } }
@@ -31,7 +31,7 @@
   function clearCache() {
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(CACHE) === 0) localStorage.removeItem(k); }); } catch (e) { /* blocked */ }
   }
-  function forget() { set(KEY, ''); set(INVITE_NAME, '', session); clearCache(); }
+  function forget() { set(KEY, ''); clearCache(); }
 
   // ---- Talking to the script ----
   // Resolves with the reply ({ok: true, ...} or {ok: false, error}). Rejects with an error whose
@@ -149,6 +149,28 @@
     return a ? Math.max(0, Math.ceil((new Date(a.y, a.m, a.d) - new Date()) / 864e5)) : 0;
   }
 
+  // ---- Helpers shared by the event pages ----
+  function slot(name) { return document.querySelector('[data-slot="' + name + '"]'); }
+  // Show or hide a section, and its link in the section strip.
+  function showSection(id, on) {
+    document.getElementById(id).hidden = !on;
+    var link = document.querySelector('.section-nav a[href="#' + id + '"]');
+    if (link) link.hidden = !on;
+  }
+  // The viewer's name if they're signed in and invited; '' for everyone else.
+  function invitedName(r) { return r && r.viewer && r.viewer.invited ? r.viewer.name : ''; }
+  // The greeting ("Hi Sam, you’re invited…"): the Sheet's Greeting row (or `fallback`) with the name after "Hi".
+  // Only for signed-in, invited guests: with no name it's ''.
+  function greeting(name, greetingRow, fallback) { return name ? (greetingRow ? greetingRow.text : fallback).replace(/^Hi\b/, 'Hi ' + name) : ''; }
+  // Only invited guests get `rules`; the script keeps a waitlist unless the event's `waitlist` is unticked.
+  function hasWaitlist(r) { return !!(r && r.rules) && r.rules.waitlist !== false; }
+  // "3 of 8 spots left.", "Only 1 of 8 spots left.", or "All 8 spots are taken." (plus the waitlist line); '' with no capacity.
+  function spotsLine(s, waitlist) {
+    if (!s || !s.capacity) return '';
+    return s.full ? 'All ' + s.capacity + ' spots are taken.' + (waitlist ? ' Join the waitlist and I’ll let you know if one opens up.' : '')
+      : s.left === 1 ? 'Only 1 of ' + s.capacity + ' spots left.' : s.left + ' of ' + s.capacity + ' spots left.';
+  }
+
   // ---- A notice box: title and text ----
   function notice(node, title, body) {
     clear(node);
@@ -161,7 +183,7 @@
 
   // ---- Sign-in ----
   // Renders the sign-in panel into `node`. With a personal invite code from the link, it claims the
-  // invite first. opts: {title, intro, onDone(name), onName(name) (who the invite is for), onUnavailable()}.
+  // invite first. opts: {title, intro, onDone(name), onUnavailable()}.
   function signin(node, opts) {
     opts = opts || {};
     var request = '', timer = null, verifying = false, finished = false;
@@ -297,8 +319,6 @@
     if (!invite) return start();
     notice(node, '', 'Checking your invite…');
     call('claim', { invite: invite, key: key(), browser: browser() }).then(function (r) {
-      // The invite link says who it's for, so the page can greet them by name before they sign in.
-      if (r.ok && r.name) { set(INVITE_NAME, r.name, session); if (opts.onName) opts.onName(r.name); }
       if (r.ok && r.key) return signedIn(r); // invite links only: the link itself signs this browser in
       if (r.ok && r.signed_in) return done(r.name);
       if (r.ok && r.sent) return codeStep(r);
@@ -863,14 +883,13 @@
     call: call, key: key, forget: forget, signout: signout,
     invite: function () { return get(INVITE, session); },
     emailSignin: function () { return emailSignin; },
-    // The first name an invite link in this tab belongs to (from the script), for greetings before sign-in.
-    inviteName: function () { return get(INVITE_NAME, session); },
     useInvite: function (code) { set(INVITE, code, session); },
     cached: cached, cache: cache,
     signin: signin, whoami: whoami, rsvp: rsvp, rsvpAll: rsvpAll, going: going, totals: totals,
     notice: notice, UNAVAILABLE: UNAVAILABLE, message: message,
     el: el, text: text, clear: clear, safeUrl: safeUrl, external: external,
     rows: rows, row: row, groups: groups, dates: dates, daysUntil: daysUntil,
+    slot: slot, showSection: showSection, invitedName: invitedName, greeting: greeting, hasWaitlist: hasWaitlist, spotsLine: spotsLine,
     // For the verify page: the sign-in request waiting in this browser, and where it started.
     pending: function () { return { request: get(REQUEST), back: get(RETURN) }; },
     finish: function (r) { forget(); set(KEY, r.key); set(REQUEST, ''); }

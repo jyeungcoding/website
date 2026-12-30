@@ -3,12 +3,7 @@
 (function () {
   var G = window.Guest;
   var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
-  function slot(name) { return document.querySelector('[data-slot="' + name + '"]'); }
-  function showSection(sid, on) {
-    document.getElementById(sid).hidden = !on;
-    var link = document.querySelector('.section-nav a[href="#' + sid + '"]');
-    if (link) link.hidden = !on;
-  }
+  var slot = G.slot, showSection = G.showSection;
   function dl(node, list) {
     G.clear(node);
     list.forEach(function (d) {
@@ -34,7 +29,7 @@
     slot('kicker').textContent = kicker ? kicker.text : [e.type, G.dates(e.start, e.end), e.location].filter(Boolean).join(' · ');
     slot('title').textContent = e.title;
     // The greeting ("Hi Sam, you’re invited.") is only for signed-in, invited guests.
-    var hello = r.viewer && r.viewer.invited ? (greeting ? greeting.text.replace(/^Hi\b/, 'Hi ' + r.viewer.name) : 'Hi ' + r.viewer.name + ', you’re invited.') : '';
+    var hello = G.greeting(G.invitedName(r), greeting, 'Hi, you’re invited.');
     slot('greeting').textContent = hello; slot('greeting').hidden = !hello;
     G.text(slot('intro'), intro ? intro.text : e.description);
 
@@ -50,7 +45,7 @@
     if (!G.rows(r, 'facts').length && e.start) facts.push({ label: 'Days to go', value: String(G.daysUntil(e.start)) });
     var f = slot('facts'); G.clear(f);
     facts.concat(G.rows(r, 'facts')).forEach(function (d) {
-      var w = G.el('div'); w.appendChild(G.el('dt', '', d.label)); w.appendChild(G.el('dd', '', d.value || d.text)); f.appendChild(w);
+      var w = G.el('div'); w.appendChild(G.el('dt', 'card-k', d.label)); w.appendChild(G.el('dd', '', d.value || d.text)); f.appendChild(w);
     });
     f.hidden = false;
 
@@ -121,8 +116,7 @@
     var intro = G.row(r, 'rsvp', 'Intro');
     G.text(slot('rsvp-intro'), intro ? intro.text : ''); slot('rsvp-intro').hidden = !intro;
     var s = r.spots || {};
-    slot('spots').textContent = s.capacity ? (s.full ? 'All ' + s.capacity + ' spots are taken.' + (r.rules && r.rules.waitlist === false ? '' : ' Join the waitlist and I’ll let you know if one opens up.')
-      : s.left === 1 ? 'Only 1 of ' + s.capacity + ' spots left.' : s.left + ' of ' + s.capacity + ' spots left.') : '';
+    slot('spots').textContent = G.spotsLine(s, G.hasWaitlist(r));
     slot('spots').hidden = !s.capacity;
     var finalRow = G.row(r, 'rsvp', 'Yes is final');
     dl(slot('rsvp-lines'), G.rows(r, 'rsvp').filter(function (d) { return d !== intro && d !== finalRow; }));

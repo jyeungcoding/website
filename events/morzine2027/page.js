@@ -3,13 +3,8 @@
 // Sign-in and the RSVP form come from guest.js. The site bar and section links use /script.js.
 (function () {
   var G = window.Guest, ID = 'morzine2027';
-  function slot(n) { return document.querySelector('[data-slot="' + n + '"]'); }
+  var slot = G.slot, showSection = G.showSection;
   function $(id) { return document.getElementById(id); }
-  function showSection(id, on) {
-    $(id).hidden = !on;
-    var link = document.querySelector('.section-nav a[href="#' + id + '"]');
-    if (link) link.hidden = !on;
-  }
 
   // Itinerary photos, in the order of the days in the Sheet. Credits are in the footer.
   var PHOTOS = [
@@ -52,14 +47,12 @@
     sub.appendChild(document.createTextNode(lines[0])); sub.appendChild(G.el('br')); sub.appendChild(document.createTextNode(lines[1]));
     $('ring').setAttribute('aria-label', full ? 'All spots taken' : counts ? s.left + ' of ' + total + ' spots left' : 'Limited spots');
     if (!counts) return;
-    slot('places').textContent = full ? 'All ' + total + ' spots are taken.' + (waitlist ? ' Join the waitlist and I’ll let you know if one opens up.' : '')
-      : s.left === 1 ? 'Only 1 of ' + total + ' spots left.' : s.left + ' of ' + total + ' spots left.';
+    slot('places').textContent = G.spotsLine(s, waitlist);
     var meter = G.clear($('meter'));
     for (var i = 0; i < total; i++) meter.appendChild(G.el('i', i < taken ? 'on' : ''));
   }
   renderSpots(null);
-  // Only invited guests get `rules`; the script keeps a waitlist unless the event's `waitlist` is unticked.
-  function hasWaitlist(r) { return !!(r && r.rules) && r.rules.waitlist !== false; }
+  var hasWaitlist = G.hasWaitlist;
 
   // ---- Ski levels of everyone going (counts only); colours come from page.css ----
   var SHADES = ['lv-beg', 'lv-int', 'lv-adv'];
@@ -86,8 +79,7 @@
     var kicker = G.row(r, 'header', 'Kicker'), greeting = G.row(r, 'header', 'Greeting'), intro = G.row(r, 'header', 'Intro');
     if (kicker) slot('kicker').textContent = kicker.text;
     // The greeting ("Hi Sam, you’re invited to the Alps.") is only for signed-in, invited guests.
-    var invited = !!(r.viewer && r.viewer.invited);
-    var hello = invited ? (greeting ? greeting.text : 'Hi, you’re invited to the Alps.').replace(/^Hi\b/, 'Hi ' + r.viewer.name) : '';
+    var hello = G.greeting(G.invitedName(r), greeting, 'Hi, you’re invited to the Alps.');
     slot('greeting').textContent = hello; slot('greeting').hidden = !hello;
     if (intro) G.text(slot('intro'), intro.text);
     var facts = G.rows(r, 'facts');
